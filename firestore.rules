@@ -1,0 +1,16 @@
+// 在 Firebase 控制台替換下方六個信箱，再發布。請勿將真實信箱提交至公開 GitHub。
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /trips/hokkaido_2027 {
+      allow read, create, update: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'yong@example.invalid', 'sandy@example.invalid',
+          'kai@example.invalid', 'wuwu@example.invalid',
+          'loga@example.invalid', 'angela@example.invalid'
+        ];
+    }
+  }
+}

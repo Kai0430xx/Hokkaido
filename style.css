@@ -811,3 +811,54 @@ pre {
     font-size: 9px;
   }
 }
+.photo {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background: #f2f8fc;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.packForm {
+  border-top: 1px dashed #a5bfd2;
+  padding-top: 12px;
+  margin-top: 10px;
+}
+.packForm button,
+.packLine button {
+  flex: none;
+  background: #e6f4ff;
+}
+.packLine button,
+button[data-act="deleteWish"] {
+  background: #fff0f2;
+  color: #a13550;
+}
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  scroll-margin-top: 12px;
+}
+.categories button {
+  background: white;
+  border: 1px solid #a5bfd2;
+}
+.categories .selected {
+  background: var(--blue);
+  border-color: var(--ink);
+}
+#mode {
+  text-align: center;
+}
+#mode button {
+  min-height: 44px;
+}
+#clearPhoto[hidden] {
+  display: none;
+}
+button[data-act="spin"] {
+  white-space: normal;
+}

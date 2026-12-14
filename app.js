@@ -1,8 +1,12 @@
-// Firebase 控制台 → 專案設定 → 網頁應用程式，將設定物件貼入下方。
-// 開啟 Google 登入，加入 Pages 網域，Firestore 規則只授權六位 UID 讀寫 trips/hokkaido_2027。
-// 動物頭像僅用來署名，不能取代帳號驗證。
-const firebaseConfig = {/* TODO: 貼上你的 Firebase Config */};
-
+// Firebase 網頁設定可公開。啟用 Google 登入並依 firestore.rules 設定六人白名單。
+const firebaseConfig = {
+  apiKey: "AIzaSyB5BC9NDqFcoAPwol6kVDL7bd0nQawfSGM",
+  authDomain: "hokkaido-aefbd.firebaseapp.com",
+  projectId: "hokkaido-aefbd",
+  storageBucket: "hokkaido-aefbd.firebasestorage.app",
+  messagingSenderId: "793248541988",
+  appId: "1:793248541988:web:54171c798bfd96480e97b1",
+};
 const $ = (s) => document.querySelector(s);
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -147,27 +151,31 @@ function local() {
   remote = null;
   stopListen?.();
   $("#mode").innerHTML =
-    (login
-      ? "單機預覽模式（本機變更不會上傳）"
-      : "單機預覽模式（填入 Firebase 即可六人同步）") +
-    (login ? ' <button data-act="login">登入同步</button>' : "");
+    (login ? "單機預覽模式（本機變更不會上傳）" : "單機預覽模式（尚未連線）") +
+    (login ? ' <button data-act="login">Google 登入同步</button>' : "");
 }
 function accept(v) {
   data = v;
   write("snow27", data);
   if (!spinning) render();
 }
+// Leave headroom below Firestore's 1 MiB document limit.
+const fits = (v) => new Blob([JSON.stringify(v)]).size < 880000;
 async function change(update) {
   if (remote) {
     try {
       await remote(update);
       return;
-    } catch {
+    } catch (err) {
+      if (err.message === "capacity") return toast("手帳已滿，請先刪減照片");
       local();
       toast("同步中斷，已切換為單機儲存");
     }
   }
-  update(data);
+  const next = structuredClone(data);
+  update(next);
+  if (!fits(next)) return toast("手帳已滿，請先刪減照片");
+  data = next;
   write("snow27-local", data);
   accept(data);
 }
@@ -202,6 +210,7 @@ async function connect() {
           const snap = await tx.get(ref),
             v = snap.exists() ? snap.data() : structuredClone(seed);
           update?.(v);
+          if (!fits(v)) throw Error("capacity");
           if (update || !snap.exists()) tx.set(ref, v);
         });
       try {
@@ -228,7 +237,8 @@ async function connect() {
       } catch {
         if (current === revision) {
           local();
-          toast("請確認網路與 Firestore 權限");
+          $("#mode").innerHTML =
+            '單機模式 ・ 請確認網路、帳號及資料庫權限 <button data-act="login">重試</button><button data-act="logout">登出</button>';
         }
       }
     }
@@ -292,29 +302,87 @@ function schedule() {
 }
 const field = (label, key, val = "", type = "text", optional = false) =>
   `<label>${label}<input type="${type}" name="${key}" value="${esc(val)}" ${optional ? "" : "required"} ${type === "number" ? 'min="1" max="999"' : 'maxlength="160"'}></label>`;
+
+// Keep small JPEG previews in the trip document. Re-encoding strips EXIF metadata.
+async function thumbnail(file) {
+  const img = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    for (const edge of [520, 400, 320, 240, 160]) {
+      const scale = Math.min(1, edge / Math.max(img.width, img.height));
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const url = canvas.toDataURL("image/jpeg", 0.72);
+      if (url.startsWith("data:image/jpeg;base64,") && url.length <= 28000)
+        return url;
+    }
+    throw Error("image too large");
+  } finally {
+    img.close();
+  }
+}
+const picture = (src) =>
+  src?.startsWith("data:image/jpeg;base64,")
+    ? `<img class="photo" alt="商品照片" src="${esc(src)}">`
+    : "";
 function editor(type, id) {
+  const gift = data.wishlist.find((x) => x.id === id) || {};
+  let photo = gift.photo || "";
   const d = day,
     item = data.itinerary[d].items.find((x) => x.id === id) || {},
     hotel = data.hotel;
   const wish = type === "wish",
     stay = type === "hotel";
-  popup(`<h2>${wish ? "新增許願" : stay ? "住宿飯店" : id ? "編輯行程" : "新增行程"}</h2>
+  popup(`<h2>${wish ? (id ? "編輯願望" : "新增許願") : stay ? "住宿飯店" : id ? "編輯行程" : "新增行程"}</h2>
  <form id="editor">${
    stay
      ? field("飯店名稱", "name", hotel.name) +
        field("日文地址", "address", hotel.address) +
        field("電話", "phone", hotel.phone, "tel")
      : wish
-       ? field("商品名稱", "title") +
-         `<label>許願人<select name="owner">${options(names, me)}</select></label>` +
-         field("預計購買地點 / 備註", "note", "", "text", true) +
-         field("數量", "qty", 1, "number")
+       ? field("商品名稱", "title", gift.title) +
+         `<label>許願人<select name="owner">${options(names, gift.owner || me)}</select></label>` +
+         field("預計購買地點 / 備註", "note", gift.note, "text", true) +
+         field("數量", "qty", gift.qty || 1, "number") +
+         `<label>商品照片（選填，自動壓縮）<input id="photo" type="file" accept="image/*"></label><div id="preview">${picture(photo)}</div><button id="clearPhoto" type="button" ${photo ? "" : "hidden"}>移除照片</button>`
        : `<p>${dayNames[d]} ・ ${me}</p>` +
          field("地點名稱", "title", item.title) +
          field("時間（選填）", "time", item.time, "time", true) +
          field("備註", "note", item.note, "text", true)
  }
  <button class="primary">儲存</button></form>`);
+  if (wish) {
+    const picker = $("#photo"),
+      preview = $("#preview"),
+      clear = $("#clearPhoto"),
+      save = $("#editor .primary");
+    clear.onclick = () => {
+      photo = "";
+      picker.value = "";
+      preview.innerHTML = "";
+      clear.hidden = true;
+    };
+    picker.onchange = async () => {
+      const file = picker.files[0];
+      if (!file) return;
+      save.disabled = picker.disabled = clear.disabled = true;
+      preview.textContent = "照片處理中…";
+      try {
+        photo = await thumbnail(file);
+        preview.innerHTML = picture(photo);
+        clear.hidden = false;
+      } catch {
+        picker.value = "";
+        preview.innerHTML = picture(photo) + "無法讀取，請改用 JPG 或 PNG。";
+      } finally {
+        save.disabled = picker.disabled = clear.disabled = false;
+      }
+    };
+  }
   $("#editor").onsubmit = (e) => {
     e.preventDefault();
     const obj = Object.fromEntries(new FormData(e.target));
@@ -322,11 +390,27 @@ function editor(type, id) {
       if (!input.value.trim()) return input.focus();
     const key = id || uid(),
       author = me;
+    if (wish) {
+      obj.photo = photo;
+      if (
+        !fits({
+          ...data,
+          wishlist: [...data.wishlist.filter((x) => x.id !== id), obj],
+        })
+      ) {
+        $("#preview").textContent = "手帳容量不足，請先移除照片或刪減願望。";
+        return;
+      }
+    }
     modal.close();
     change((v) => {
       if (stay) v.hotel = obj;
-      else if (wish) v.wishlist.push({ ...obj, id: key });
-      else {
+      else if (wish) {
+        if (id) {
+          const target = v.wishlist.find((x) => x.id === id);
+          if (target) Object.assign(target, obj);
+        } else v.wishlist.push({ ...obj, id: key });
+      } else {
         const a = v.itinerary[d].items,
           entry = { ...obj, id: key, author };
         if (!id) a.push(entry);
@@ -356,8 +440,8 @@ function wishlist() {
      )
      .map(
        (x) => `
- <article><small>${animal(names.indexOf(x.owner))} ${esc(x.owner)} ・ × ${esc(x.qty)}</small><h3>${esc(x.title)}</h3><p>${esc(x.note)}</p>
- <label><input type="checkbox" data-buy="${esc(x.id)}" ${x.buyer ? "checked" : ""}>${x.buyer ? "✓ 已由 " + esc(x.buyer) + " 購得" : "已買到"}</label></article>`,
+ <article>${picture(x.photo)}<small>${animal(names.indexOf(x.owner))} ${esc(x.owner)} ・ × ${esc(x.qty)}</small><h3>${esc(x.title)}</h3><p>${esc(x.note)}</p>
+ <label><input type="checkbox" data-buy="${esc(x.id)}" ${x.buyer ? "checked" : ""}>${x.buyer ? "✓ 已由 " + esc(x.buyer) + " 購得" : "已買到"}</label><div class="row">${button("wish", "編輯", x.id)}${button("deleteWish", "刪除", x.id)}</div></article>`,
      )
      .join("") || "<p>沒有符合條件的願望</p>"
  }</div>`
@@ -377,7 +461,12 @@ function supper() {
  ${a.map((s, i) => `<div class="row option"><span><b style="background:${colors[i % 6]}"></b>${esc(s)}</span>${button("remove", "×", s)}</div>`).join("")}</article></div>`
   );
 }
+let wheelAngle = 0;
 function drawWheel() {
+  const winner = data.supperOptions.indexOf(data.result?.food);
+  wheelAngle =
+    winner < 0 ? 0 : (360 - (winner * 360) / data.supperOptions.length) % 360;
+  $("canvas").style.transform = "rotate(" + wheelAngle + "deg)";
   const ctx = $("canvas").getContext("2d"),
     a = data.supperOptions,
     arc = (2 * Math.PI) / a.length;
@@ -432,21 +521,48 @@ async function spin() {
   spinning = true;
   const i = Math.floor(Math.random() * a.length),
     r = { food: a[i], by: me };
-  $(".wheel").classList.add("turn");
   page.inert = true;
-  await $("canvas").animate(
-    [
-      { transform: "rotate(0deg)" },
-      { transform: "rotate(" + (1800 - (i * 360) / a.length) + "deg)" },
-    ],
-    {
-      duration: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 50
-        : 3800,
-      easing: "cubic-bezier(.16,.64,.12,1)",
-      fill: "forwards",
-    },
-  ).finished;
+  const wheel = $("canvas"),
+    pin = $(".wheel i"),
+    step = 360 / a.length;
+  const start = wheelAngle,
+    travel = 1080 + ((360 - i * step - (start % 360) + 360) % 360);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const spinButton = $('[data-act="spin"]');
+  spinButton.textContent = "轉動中…";
+  // Integrate a short acceleration followed by steady friction.
+  const ramp = 0.16;
+  let last = Math.round(start / step);
+  await new Promise((resolve) => {
+    const begin = performance.now();
+    function frame(now) {
+      const t = reduced ? 1 : Math.min(1, Math.max(0, (now - begin) / 7600));
+      const progress =
+        t < ramp ? (t * t) / ramp : 1 - (1 - t) ** 2 / (1 - ramp);
+      wheelAngle = start + travel * progress;
+      wheel.style.transform = "rotate(" + wheelAngle + "deg)";
+      const slot = Math.round(wheelAngle / step);
+      if (slot !== last && !reduced) {
+        pin.animate(
+          [
+            { transform: "rotate(0deg)" },
+            { transform: "rotate(-27deg)" },
+            { transform: "rotate(6deg)" },
+            { transform: "rotate(0deg)" },
+          ],
+          { duration: 145 },
+        );
+        last = slot;
+      }
+      spinButton.textContent = a[((-slot % a.length) + a.length) % a.length];
+      if (t < 1) requestAnimationFrame(frame);
+      else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+  wheelAngle %= 360;
+  if (!reduced) await new Promise((done) => setTimeout(done, 550));
+  spinButton.textContent = "開始轉動";
   spinning = false;
   page.inert = false;
   change((v) => (v.result = r));
@@ -459,17 +575,18 @@ const packs = {
   雪地裝備: ["防滑雪靴", "冰爪鞋套", "觸控手套", "暖暖包"],
   電子與藥品: ["充電器與行動電源", "相機與備用電池", "網卡", "個人常備藥"],
 };
+const packItems = () => read("items:" + me, structuredClone(packs));
 function packing() {
   const checked = read("pack" + me, []);
   return (
     title("bag", "零下生存穿搭模擬器") +
     `<article><div id="outfit"></div><input aria-label="氣溫" type="range" min="-15" max="22" value="${temp}" id="temp"><div class="row"><small>−15°C 青池夜間</small><small>+22°C 札幌室內</small></div></article>
  ${title("bag", (me || "個人") + " 的打包清單")}<div class="grid">${Object.entries(
-   packs,
+   packItems(),
  )
    .map(
      ([k, list]) =>
-       `<article><h3>${k}</h3>${list.map((s) => `<label><input type="checkbox" data-pack="${s}" ${checked.includes(s) ? "checked" : ""}>${s}</label>`).join("")}</article>`,
+       `<article><h3>${k}</h3>${list.map((s) => `<div class="row packLine"><label><input type="checkbox" data-pack="${esc(s)}" ${checked.includes(s) ? "checked" : ""}>${esc(s)}</label>${button("removePack", "移除", s)}</div>`).join("")}<form class="row packForm" data-group="${k}"><input aria-label="新增${k}" maxlength="40" placeholder="新增物品" required><button>＋ 新增</button></form></article>`,
    )
    .join("")}</div>`
   );
@@ -519,6 +636,206 @@ const phrases = [
     "この住所までお願いします",
     "Kono jūsho made onegaishimasu",
   ],
+  [
+    "請問往札幌的月台在哪裡？",
+    "札幌方面のホームはどこですか？",
+    "Sapporo hōmen no hōmu wa doko desu ka?",
+    "交通",
+  ],
+  [
+    "這班車到小樽嗎？",
+    "この電車は小樽に行きますか？",
+    "Kono densha wa Otaru ni ikimasu ka?",
+    "交通",
+  ],
+  [
+    "我想買六張指定席車票",
+    "指定席を6枚お願いします。",
+    "Shiteiseki o rokumai onegai shimasu.",
+    "交通",
+  ],
+  ["末班車幾點？", "終電は何時ですか？", "Shūden wa nanji desu ka?", "交通"],
+  [
+    "因為大雪停駛了嗎？",
+    "大雪で運休していますか？",
+    "Ōyuki de unkyū shite imasu ka?",
+    "交通",
+  ],
+  [
+    "有替代交通方式嗎？",
+    "ほかの交通手段はありますか？",
+    "Hoka no kōtsū shudan wa arimasu ka?",
+    "交通",
+  ],
+  [
+    "請幫我們叫兩台計程車",
+    "タクシーを2台呼んでください。",
+    "Takushī o nidai yonde kudasai.",
+    "交通",
+  ],
+  [
+    "要去哪裡搭新千歲機場巴士？",
+    "新千歳空港行きのバス乗り場はどこですか？",
+    "Shin-Chitose Kūkō yuki no basu noriba wa doko desu ka?",
+    "交通",
+  ],
+  [
+    "需要等多久？",
+    "どのくらい待ちますか？",
+    "Dono kurai machimasu ka?",
+    "用餐",
+  ],
+  [
+    "有中文菜單嗎？",
+    "中国語のメニューはありますか？",
+    "Chūgokugo no menyū wa arimasu ka?",
+    "用餐",
+  ],
+  ["請給我一份這個", "これを一つください。", "Kore o hitotsu kudasai.", "用餐"],
+  [
+    "我對蝦蟹過敏",
+    "エビとカニにアレルギーがあります。",
+    "Ebi to kani ni arerugī ga arimasu.",
+    "用餐",
+  ],
+  [
+    "請不要加生食",
+    "生ものは入れないでください。",
+    "Namamono wa irenaide kudasai.",
+    "用餐",
+  ],
+  [
+    "可以分開結帳嗎？",
+    "別々に払えますか？",
+    "Betsubetsu ni haraemasu ka?",
+    "用餐",
+  ],
+  [
+    "照片裡的商品有貨嗎？",
+    "写真の商品は在庫がありますか？",
+    "Shashin no shōhin wa zaiko ga arimasu ka?",
+    "購物",
+  ],
+  [
+    "有北海道限定款嗎？",
+    "北海道限定の商品はありますか？",
+    "Hokkaidō gentei no shōhin wa arimasu ka?",
+    "購物",
+  ],
+  ["可以刷卡嗎？", "カードは使えますか？", "Kādo wa tsukaemasu ka?", "購物"],
+  [
+    "可以試穿嗎？",
+    "試着してもいいですか？",
+    "Shichaku shite mo ii desu ka?",
+    "購物",
+  ],
+  [
+    "賞味期限到哪一天？",
+    "賞味期限はいつまでですか？",
+    "Shōmi kigen wa itsu made desu ka?",
+    "購物",
+  ],
+  [
+    "我要辦理入住",
+    "チェックインをお願いします。",
+    "Chekku in o onegai shimasu.",
+    "住宿",
+  ],
+  [
+    "可以寄放行李嗎？",
+    "荷物を預かっていただけますか？",
+    "Nimotsu o azukatte itadakemasu ka?",
+    "住宿",
+  ],
+  [
+    "溫泉開放到幾點？",
+    "温泉は何時までですか？",
+    "Onsen wa nanji made desu ka?",
+    "住宿",
+  ],
+  [
+    "房間暖氣沒作用",
+    "部屋の暖房が効きません。",
+    "Heya no danbō ga kikimasen.",
+    "住宿",
+  ],
+  [
+    "可以把行李寄到機場嗎？",
+    "空港まで荷物を送れますか？",
+    "Kūkō made nimotsu o okuremasu ka?",
+    "住宿",
+  ],
+  [
+    "哪裡可以買防滑鞋套？",
+    "靴用の滑り止めはどこで買えますか？",
+    "Kutsu yō no suberidome wa doko de kaemasu ka?",
+    "雪地",
+  ],
+  [
+    "這條路封閉了嗎？",
+    "この道は通行止めですか？",
+    "Kono michi wa tsūkōdome desu ka?",
+    "雪地",
+  ],
+  [
+    "青池點燈幾點開始？",
+    "青い池のライトアップは何時からですか？",
+    "Aoi Ike no raito appu wa nanji kara desu ka?",
+    "雪地",
+  ],
+  [
+    "附近有可以取暖的地方嗎？",
+    "近くに暖まれる場所はありますか？",
+    "Chikaku ni atatamareru basho wa arimasu ka?",
+    "雪地",
+  ],
+  [
+    "請叫救護車！",
+    "救急車を呼んでください！",
+    "Kyūkyūsha o yonde kudasai!",
+    "急難",
+  ],
+  [
+    "請幫我報警！",
+    "警察を呼んでください！",
+    "Keisatsu o yonde kudasai!",
+    "急難",
+  ],
+  [
+    "我滑倒受傷了",
+    "滑ってけがをしました。",
+    "Subette kega o shimashita.",
+    "急難",
+  ],
+  [
+    "我把護照弄丟了",
+    "パスポートをなくしました。",
+    "Pasupōto o nakushimashita.",
+    "急難",
+  ],
+  [
+    "最近的醫院在哪裡？",
+    "一番近い病院はどこですか？",
+    "Ichiban chikai byōin wa doko desu ka?",
+    "急難",
+  ],
+  [
+    "可以請中文口譯協助嗎？",
+    "中国語の通訳をお願いできますか？",
+    "Chūgokugo no tsūyaku o onegai dekimasu ka?",
+    "急難",
+  ],
+];
+let category = "全部";
+const categories = [
+  "全部",
+  "常用",
+  "急難",
+  "交通",
+  "用餐",
+  "購物",
+  "住宿",
+  "雪地",
 ];
 function help() {
   const h = data.hotel;
@@ -527,7 +844,7 @@ function help() {
     `<div class="phones"><a href="tel:110">報警 110</a><a href="tel:119">救護車 119</a><a href="tel:+818010097179">駐日代表處 080-1009-7179</a></div>
  <p>急難救助電話請於出發前至 <a href="https://www.roc-taiwan.org/jp/" target="_blank" rel="noopener">駐日代表處官網</a> 再確認。</p>
  <article>${title("pin", "住宿飯店", button("hotel", "編輯"))}${h.name ? `<h3>${esc(h.name)}</h3><p>${esc(h.address)} ・ ${esc(h.phone)}</p>${button("copy", "複製飯店資訊")}` : "尚未填寫住宿資訊"}</article>
- ${title("help", "日文指路卡")}<div class="grid">${phrases.map(([cn, jp, rom], i) => button("phrase", `${cn}<h3 lang="ja">${jp}</h3><small>${rom}</small>`, i, "phrase")).join("")}</div>`
+ ${title("help", "日文指路卡")}<div class="categories">${categories.map((c) => button("category", c, c, c === category ? "selected" : "")).join("")}</div><div class="grid">${phrases.map(([cn, jp, rom, group = "常用"], i) => (category !== "全部" && category !== group ? "" : button("phrase", `${cn}<h3 lang="ja">${jp}</h3><small>${rom}</small>`, i, "phrase"))).join("")}</div>`
   );
 }
 // Navigation and delegated controls
@@ -603,6 +920,23 @@ document.onclick = async (e) => {
       day = +id;
       render();
       break;
+    case "deleteWish":
+      if (confirm("確定刪除這個願望和照片？"))
+        change((v) => (v.wishlist = v.wishlist.filter((x) => x.id !== id)));
+      break;
+    case "removePack": {
+      const items = packItems();
+      if (!confirm("從你的清單移除「" + id + "」？")) break;
+      for (const group in items)
+        items[group] = items[group].filter((s) => s !== id);
+      write("items:" + me, items);
+      write(
+        "pack" + me,
+        read("pack" + me, []).filter((s) => s !== id),
+      );
+      render();
+      break;
+    }
     case "wish":
     case "hotel":
     case "add":
@@ -633,6 +967,11 @@ document.onclick = async (e) => {
         (v) => (v.supperOptions = v.supperOptions.filter((s) => s !== id)),
       );
       break;
+    case "category":
+      category = id;
+      render();
+      $(".categories").scrollIntoView({ block: "start" });
+      break;
     case "phrase": {
       const [cn, jp, rom] = phrases[id];
       popup(
@@ -655,6 +994,16 @@ document.onclick = async (e) => {
 };
 page.onsubmit = (e) => {
   e.preventDefault();
+  if (e.target.matches(".packForm")) {
+    const items = packItems(),
+      s = e.target.querySelector("input").value.trim();
+    if (!s || Object.values(items).flat().includes(s))
+      return toast("請輸入尚未加入的物品");
+    items[e.target.dataset.group].push(s);
+    write("items:" + me, items);
+    render();
+    return;
+  }
   const input = $("#food input"),
     s = input.value.trim();
   if (!s || data.supperOptions.includes(s)) return toast("請輸入新的選項");
