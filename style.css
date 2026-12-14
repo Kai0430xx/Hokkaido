@@ -1012,3 +1012,158 @@ nav button:nth-child(5).current {
     transform: translateY(10px) scale(0.97);
   }
 }
+
+/* Pivot points belong to the illustration, so the motion follows its mobile crop. */
+#hero .cloud {
+  animation: cloudDrift 15s ease-in-out infinite alternate;
+}
+#hero .bear-head {
+  transform-origin: 875px 154px;
+  animation: tilt 6s ease-in-out infinite;
+}
+#hero .paw {
+  transform-origin: 915px 180px;
+  animation: wave 6s ease-in-out infinite;
+}
+#hero .eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s infinite;
+}
+#hero .penguin .eyes {
+  animation-delay: -2.4s;
+}
+#hero .penguin {
+  transform-origin: 775px 234px;
+  animation: skip 4.8s infinite;
+}
+#hero .footprint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shrink 4.8s infinite;
+}
+#hero .flurries {
+  animation: gentleSnow 6s linear infinite;
+}
+#hero .flurries circle:nth-child(3n) {
+  animation: gentleSnow 8s -3s linear infinite;
+}
+#hero.still :is(.scene *, .sparkles b) {
+  animation-play-state: paused;
+}
+#hero .scene-control {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 13px;
+  background: radial-gradient(
+    circle,
+    #ffffffeb 12px,
+    #89acc9 13px,
+    transparent 14px
+  );
+}
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-35px);
+  }
+  to {
+    transform: translateX(30px);
+  }
+}
+@keyframes tilt {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  18%,
+  30% {
+    transform: rotate(-6deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes wave {
+  0%,
+  44%,
+  100% {
+    transform: rotate(13deg);
+  }
+  10%,
+  26% {
+    transform: rotate(-20deg);
+  }
+  18%,
+  34% {
+    transform: rotate(24deg);
+  }
+}
+@keyframes blink {
+  0%,
+  31%,
+  35%,
+  100% {
+    transform: scaleY(1);
+  }
+  33% {
+    transform: scaleY(0.09);
+  }
+}
+@keyframes skip {
+  0%,
+  14%,
+  38%,
+  100% {
+    transform: none;
+  }
+  17%,
+  29% {
+    transform: scale(1.04, 0.93);
+  }
+  23% {
+    transform: translateY(-22px) rotate(-6deg);
+  }
+  33% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+  65% {
+    transform: rotate(-5deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes shrink {
+  0%,
+  17%,
+  29%,
+  38%,
+  100% {
+    transform: none;
+  }
+  23%,
+  33% {
+    transform: scaleX(0.64);
+    opacity: 0.5;
+  }
+}
+@keyframes gentleSnow {
+  0% {
+    transform: translate(-12px, -40px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(12px, 42px);
+    opacity: 0;
+  }
+}

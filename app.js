@@ -45,7 +45,7 @@ function animal(i) {
     '<ellipse cx="23" cy="19" rx="6" ry="16"/><ellipse cx="41" cy="19" rx="6" ry="16"/>',
     '<path d="M11 34L10 8L30 22M53 34L54 8L34 22"/>',
   ][i];
-  return `<svg viewBox="0 0 64 64" class="pet" aria-hidden="true"><g stroke="#243953" stroke-linejoin="round" stroke-width="2.2" fill="${["#fffefa", "#ffedcf", "#344f69", "#ebf6fa", "#fffafa", "#f7a154"][i]}">${ears}<path d="M9 40C9 8 55 8 55 40C55 62 9 62 9 40Z"/><g stroke="none">${[1, 2, 5].includes(i) ? '<path fill="white" d="M11 40Q14 21 32 33Q50 21 53 40C53 60 11 60 11 40"/>' : ""}<g fill="#ffa39e"><ellipse cx="18" cy="43" rx="4" ry="2.5"/><ellipse cx="46" cy="43" rx="4" ry="2.5"/></g><g fill="#172d43"><ellipse cx="23" cy="37" rx="2.2" ry="3"/><ellipse cx="41" cy="37" rx="2.2" ry="3"/>${i === 2 ? '<path fill="#ffb703" d="M26 41L32 37L38 41L32 45Z"/>' : '<ellipse cx="32" cy="41" rx="3.3" ry="2.3"/><path stroke="#243953" stroke-width="1.6" fill="none" d="M27 45Q30 48 32 42Q34 48 37 45"/>'}</g></g>${i === 3 ? '<path d="M17 44L6 42M17 47L6 49M47 44L58 42M47 47L58 49"/>' : ""}</g></svg>`;
+  return `<svg viewBox="0 0 64 64" class="pet" aria-hidden="true"><g stroke="#243953" stroke-linejoin="round" stroke-width="2.2" fill="${["#fffefa", "#ffedcf", "#344f69", "#ebf6fa", "#fffafa", "#f7a154"][i]}">${ears}<path d="M9 40C9 8 55 8 55 40C55 62 9 62 9 40Z"/><g stroke="none">${[1, 2, 5].includes(i) ? '<path fill="white" d="M11 40Q14 21 32 33Q50 21 53 40C53 60 11 60 11 40"/>' : ""}<g fill="#ffa39e"><ellipse cx="18" cy="43" rx="4" ry="2.5"/><ellipse cx="46" cy="43" rx="4" ry="2.5"/></g><g fill="#172d43"><g class="eyes"><ellipse cx="23" cy="37" rx="2.2" ry="3"/><ellipse cx="41" cy="37" rx="2.2" ry="3"/></g>${i === 2 ? '<path fill="#ffb703" d="M26 41L32 37L38 41L32 45Z"/>' : '<ellipse cx="32" cy="41" rx="3.3" ry="2.3"/><path stroke="#243953" stroke-width="1.6" fill="none" d="M27 45Q30 48 32 42Q34 48 37 45"/>'}</g></g>${i === 3 ? '<path d="M17 44L6 42M17 47L6 49M47 44L58 42M47 47L58 49"/>' : ""}</g></svg>`;
 }
 // Snowfield illustration
 function landscape() {
@@ -59,7 +59,7 @@ function landscape() {
  <g id="fir"><path fill="#437d89" d="M0 -100L-22 -52H-14L-32 -21H-21L-40 0H40L21 -21H32L14 -52H22Z"/><path fill="#fff" d="M0 -102L-21 -56L-4 -65L0 -59L20 -55ZM-12 -53L-30 -25L-4 -38L22 -28L12 -50L0 -44Z"/></g>
  <g id="house" stroke="#49667b" stroke-width="3" stroke-linejoin="round"><path fill="#df8761" d="M0 0V-50L40 -91L80 -50V0Z"/><path fill="#bc644c" d="M80 0V-50H141V0Z"/><path fill="white" d="M-10 -47L38 -101H105L153 -47H77L39 -85L-6 -39Z"/><path fill="#ffd76c" d="M15 -37H34V-17H15ZM99 -37H120V-16H99Z"/><path fill="#714c43" d="M48 0V-36H67V0"/></g></defs>
  <path fill="url(#sky)" d="M0 0H1100V260H0Z"/><circle cx="915" cy="66" r="36" fill="#ffe49b"/>
- <path fill="white" opacity=".78" d="M480 74Q496 54 523 60Q558 13 595 61Q629 53 653 74ZM965 40Q983 15 1007 27Q1035 -14 1074 29L1100 40Z"/>
+ <path class="cloud" fill="white" opacity=".78" d="M480 74Q496 54 523 60Q558 13 595 61Q629 53 653 74ZM965 40Q983 15 1007 27Q1035 -14 1074 29L1140 40Z"/>
  <path fill="#87b9db" d="M0 145L212 62L385 145L535 98L598 121L742 32L808 80L832 68L961 138L1100 75V260H0Z"/>
  <path fill="#fff" d="M598 121L742 32L808 80L832 68L904 107L838 88L821 105L756 66L778 110L728 76L691 111L700 81Z"/>
  <path fill="#639bb9" d="M742 32L808 80L832 68L961 138L818 125L772 90L811 103Z"/>
@@ -70,11 +70,16 @@ function landscape() {
  <path d="M0 238Q260 273 602 218T1100 232" fill="none" stroke="#e3f3ff" stroke-width="20"/>
  <ellipse fill="#c6e5f6" cx="859" cy="231" rx="125" ry="11"/>
  <g stroke="#243953" stroke-width="4" fill="#fffefa"><ellipse cx="875" cy="187" rx="50" ry="47"/><ellipse cx="847" cy="222" rx="20" ry="14"/><ellipse cx="903" cy="222" rx="20" ry="14"/><path fill="#ff7773" d="M837 148Q883 158 916 146Q933 170 886 172L904 207L879 212L866 172Q824 171 837 148Z"/></g>
- <g transform="translate(789 18) scale(2.7)">${animal(0).replace('class="pet"', 'width="64" height="64"')}</g>
- <ellipse cx="775" cy="200" rx="30" ry="34" fill="#344f69"/><ellipse cx="775" cy="206" rx="21" ry="24" fill="white"/>
+ <g class="paw" fill="#fffefa">
+ <path stroke="#243953" stroke-width="4" d="M909 172Q920 166 926 144C932 121 963 131 956 155Q948 187 919 193"/>
+ <g fill="#ffaaa5"><ellipse cx="940" cy="155" rx="8" ry="7"/><circle cx="934" cy="144" r="2.8"/><circle cx="942" cy="141" r="2.8"/><circle cx="950" cy="145" r="2.8"/></g></g>
+ <g class="bear-head"><g transform="translate(789 18) scale(2.7)">${animal(0).replace('class="pet"', 'width="64" height="64"')}</g>
+ </g>
+ <ellipse class="footprint" cx="775" cy="234" rx="32" ry="5" fill="#90bedc"/>
+ <g class="penguin"><ellipse cx="775" cy="200" rx="30" ry="34" fill="#344f69"/><ellipse cx="775" cy="206" rx="21" ry="24" fill="white"/>
  <g transform="translate(728 113) scale(1.46)">${animal(2).replace('class="pet"', 'width="64" height="64"')}</g>
- <path stroke="#ffb703" stroke-width="9" stroke-linecap="round" d="M755 192Q775 199 795 192M756 232H766M784 232H794"/>
- ${Array.from({ length: 85 }, (_, i) => `<circle fill="white" cx="${(i * 137) % 1100}" cy="${(i * i * 29) % 185}" r="${1 + (i % 3)}"/>`).join("")}</svg>`;
+ <path stroke="#ffb703" stroke-width="9" stroke-linecap="round" d="M755 192Q775 199 795 192M756 232H766M784 232H794"/></g>
+ <g class="flurries">${Array.from({ length: 85 }, (_, i) => `<circle fill="white" cx="${(i * 137) % 1100}" cy="${(i * i * 29) % 185}" r="${1 + (i % 3)}"/>`).join("")}</g></svg>`;
 }
 const days = [
   "桃園機場出發|探索雪白的世界",
@@ -1065,6 +1070,23 @@ $("#brand").innerHTML = icon("mountain") + " 雪國手帳";
 $("#hero").innerHTML =
   landscape() +
   `<div class="sparkles" aria-hidden="true"><b>✦</b><b>✦</b><b>✦</b></div><div class="intro"><small>✦ &nbsp; H O K K A I D O &nbsp; • &nbsp; 2027</small><h1>北海道<span class="break"></span>六人雪國手帳</h1><span>${icon("cal")} 2027.01.10 — 01.15</span></div>`;
+// Keep the welcome illustration still. The itinerary scene can be paused independently.
+const sceneControl = document.createElement("button");
+sceneControl.className = "scene-control";
+$("#hero").append(sceneControl);
+function setSceneMotion(play) {
+  $("#hero").classList.toggle("still", !play);
+  sceneControl.setAttribute(
+    "aria-label",
+    play ? "暫停雪景動畫" : "播放雪景動畫",
+  );
+  sceneControl.innerHTML = play ? "Ⅱ" : "▶";
+}
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+setSceneMotion(!motionPreference.matches);
+motionPreference.addEventListener("change", (e) => setSceneMotion(!e.matches));
+sceneControl.onclick = () =>
+  setSceneMotion($("#hero").classList.contains("still"));
 $("#snow").innerHTML = Array.from(
   { length: 42 },
   () =>
