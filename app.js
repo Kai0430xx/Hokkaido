@@ -612,7 +612,7 @@ function packing() {
  )
    .map(
      ([k, list]) =>
-       `<article><h3>${k}</h3>${list.map((s) => `<div class="row packLine"><label><input type="checkbox" data-pack="${esc(s)}" ${checked.includes(s) ? "checked" : ""}>${esc(s)}</label>${button("removePack", "移除", s)}</div>`).join("")}<form class="row packForm" data-group="${k}"><input aria-label="新增${k}" maxlength="40" placeholder="新增物品" required><button>＋ 新增</button></form></article>`,
+       `<article><h3>${k}</h3>${list.map((s) => `<div class="row packLine"><label><input type="checkbox" data-pack="${esc(s)}" ${checked.includes(s) ? "checked" : ""}>${esc(s)}</label><button data-act="removePack" data-id="${esc(s)}" aria-label="移除${esc(s)}">×</button></div>`).join("")}<form class="row packForm" data-group="${k}"><input aria-label="新增${k}" maxlength="40" placeholder="新增物品" required><button>＋ 新增</button></form></article>`,
    )
    .join("")}</div>`
   );
@@ -882,10 +882,11 @@ const chatTime = new Intl.DateTimeFormat("zh-TW", {
   minute: "2-digit",
   hourCycle: "h23",
 });
+const chatLimit = 100;
 function chat() {
   return (
     title("chat", "雪國聊天室") +
-    `<article class="chat"><p id="chatState"></p>
+    `<article class="chat"><p id="chatState" role="status"></p>
  <div id="thread" role="log" aria-label="聊天訊息" tabindex="0"></div>
  <form id="compose"><input required maxlength="300" aria-label="訊息" placeholder="和旅伴聊聊…" autocomplete="off"><button class="primary">送出</button></form></article>`
   );
@@ -897,8 +898,9 @@ function refreshChat() {
     thread.scrollHeight - thread.scrollTop - thread.clientHeight < 48;
   const previous = thread.scrollTop;
   $("#chatState").textContent =
-    (online ? "六人同步" : "僅此裝置可見，登入後不會上傳") +
-    " ・ 日本時間 ・ 最近 100 則";
+    (online ? "六人同步中，旅伴可看到新訊息。" : "單機模式，旅伴看不到本機留言。連線後只同步新訊息。") +
+    `只保留最近 ${chatLimit} 則（日本時間）。`;
+  $("#compose button").textContent = online ? "送出" : "存本機";
   const messages = online ? data.messages || [] : read("localChat", []);
   thread.innerHTML =
     messages
@@ -925,7 +927,7 @@ async function sendMessage(form) {
     id: uid(),
   };
   if (!me || !message.text || submit.disabled) return;
-  const append = (list) => [...(list || []), message].slice(-100);
+  const append = (list) => [...(list || []), message].slice(-chatLimit);
   submit.disabled = true;
   input.readOnly = true;
   try {

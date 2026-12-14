@@ -1238,7 +1238,7 @@ nav button:nth-child(6).current {
   }
 }
 .vignette {
-  width: clamp(75px, 14vw, 142px);
+  width: clamp(56px, 10vw, 94px);
   flex: none;
 }
 @media (max-width: 450px) {
@@ -1246,7 +1246,7 @@ nav button:nth-child(6).current {
     display: none;
   }
   .vignette {
-    width: 68px;
+    width: 48px;
   }
   #page > .row:first-child h2:has(.vignette) {
     font-size: 17px;
@@ -1513,7 +1513,7 @@ nav button:nth-child(6).current {
     font-size: 14px;
   }
   .vignette {
-    width: 54px;
+    width: 42px;
   }
   #page > .row:first-child h2:has(.vignette) {
     font-size: 16px;
@@ -1529,4 +1529,19 @@ nav button:nth-child(6).current {
   .forecast {
     margin-block: 10px;
   }
+}
+
+.packLine button[data-act="removePack"] {
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  line-height: 1;
+  background: transparent;
+}
+.packLine button[data-act="removePack"]:hover {
+  background: #ffe2e7;
+  color: #a13550;
+}
+.night .packLine button[data-act="removePack"]:not(:hover) {
+  color: #ffacbd;
 }
