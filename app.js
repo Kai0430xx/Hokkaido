@@ -1,4 +1,4 @@
-// Firebase 網頁設定可公開。啟用 Google 登入並依 firestore.rules 設定六人白名單。
+// Firebase 網頁設定可公開。啟用匿名驗證，從網站複製專屬規則到 Firebase 控制台。
 const firebaseConfig = {
   apiKey: "AIzaSyB5BC9NDqFcoAPwol6kVDL7bd0nQawfSGM",
   authDomain: "hokkaido-aefbd.firebaseapp.com",
@@ -131,8 +131,86 @@ const write = (key, v) => {
   }
 };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
-let me = read("traveler", null),
-  data = read("snow27-local", read("snow27", structuredClone(seed))),
+// Only a fragment in the shared link carries the room ID. Never commit a real ID.
+const validRoom = (value) =>
+  typeof value === "string" && /^[a-f0-9]{48}$/.test(value);
+const invitation = new URLSearchParams(location.hash.slice(1)).get("room");
+const rememberedRoom = read("snowRoom", null);
+const roomId = validRoom(invitation)
+  ? invitation
+  : validRoom(rememberedRoom)
+    ? rememberedRoom
+    : null;
+if (roomId) write("snowRoom", roomId);
+const roomKey = (key) => (roomId ? key + ":" + roomId : key);
+const localChatKey = roomKey("localChat");
+function inviteUrl(id) {
+  const url = new URL(location.href);
+  url.search = "?v=8";
+  url.hash = "room=" + id;
+  return url.href;
+}
+async function copyValue(value, trigger) {
+  try {
+    await navigator.clipboard.writeText(value);
+    trigger.textContent = "已複製";
+  } catch {
+    const field = trigger.parentElement.querySelector("textarea");
+    field.hidden = false;
+    field.select();
+  }
+}
+async function showInvite() {
+  let id = roomId || read("plannedRoom", null);
+  if (!validRoom(id)) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+    write("plannedRoom", id);
+  }
+  const link = inviteUrl(id);
+  const setup = !online;
+  popup(`<h2>${setup ? "設定六人同步" : "邀請旅伴"}</h2>
+ <p>拿到連結的人都能選任一名字、查看聊天室與住宿資訊、編輯手帳。只分享給旅伴。</p>
+ ${
+   setup
+     ? `<p>已有邀請連結？直接開啟那條連結即可。以下僅需由 Firebase 專案管理者設定一次。</p>
+ <p>1. 在 <a href="https://console.firebase.google.com/project/hokkaido-aefbd/authentication/providers" target="_blank" rel="noopener noreferrer">Authentication</a> 啟用「匿名」。</p>
+ <p>2. 在 <a href="https://console.firebase.google.com/project/hokkaido-aefbd/firestore/rules" target="_blank" rel="noopener noreferrer">Firestore 規則</a> 貼上專屬規則並發布。範本只授權這本新手帳，若同一資料庫還有其他功能，請先合併規則。</p>
+ <div><button class="primary" id="rulesCopy" disabled>載入規則中…</button><textarea readonly hidden aria-label="專屬規則"></textarea></div>
+ <p>3. 備份邀請連結，再進入手帳。新手帳從預設行程開始，舊資料不會自動搬移。</p>`
+     : ""
+ }
+ <div><button id="linkCopy" class="primary">複製邀請連結</button><textarea readonly hidden aria-label="邀請連結"></textarea></div>
+ ${setup ? '<button id="enterRoom">進入這本手帳 →</button>' : ""}`);
+  const copy = $("#linkCopy");
+  copy.nextElementSibling.value = link;
+  copy.onclick = () => copyValue(link, copy);
+  if (!setup) return;
+  $("#enterRoom").onclick = () => {
+    history.replaceState(null, "", link);
+    location.reload();
+  };
+  const rules = $("#rulesCopy");
+  try {
+    const res = await fetch("firestore.rules?v=8");
+    const template = await res.text();
+    if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
+    const content = template.replaceAll("ROOM_ID_HERE", id);
+    rules.nextElementSibling.value = content;
+    rules.textContent = "複製專屬規則";
+    rules.disabled = false;
+    rules.onclick = () => copyValue(content, rules);
+  } catch {
+    rules.textContent = "無法取得規則，請重新整理";
+  }
+}
+
+let me = read(roomKey("traveler"), null),
+  data = read(
+    roomKey("snow27-local"),
+    read(roomKey("snow27"), structuredClone(seed)),
+  ),
   tab = 0,
   day = 0,
   temp = -5,
@@ -143,7 +221,6 @@ if (!names.includes(me)) me = null;
 let remote = null,
   stopListen,
   timer,
-  login,
   online = false;
 const modal = $("#modal"),
   page = $("#page");
@@ -153,19 +230,19 @@ function toast(s) {
   clearTimeout(timer);
   timer = setTimeout(() => (el.textContent = ""), 3200);
 }
-function local() {
+function local(reason = "尚未連線") {
   online = false;
   remote = null;
   stopListen?.();
   disconnectChat();
   refreshChat();
-  $("#mode").innerHTML =
-    (login ? "單機預覽模式（本機變更不會上傳）" : "單機預覽模式（尚未連線）") +
-    (login ? ' <button data-act="login">Google 登入同步</button>' : "");
+  $("#mode").innerHTML = roomId
+    ? `單機模式（${esc(reason)}）<button data-act="retry">重試</button><button data-act="invite">同步設定</button>`
+    : '單機模式 <button data-act="invite">設定六人同步</button>';
 }
 function accept(v) {
   data = v;
-  write("snow27", data);
+  write(roomKey("snow27"), data);
   if (!spinning && tab !== 5) render();
   refreshChat();
 }
@@ -186,11 +263,14 @@ async function change(update) {
   update(next);
   if (!fits(next)) return toast("手帳已滿，請先刪減照片");
   data = next;
-  write("snow27-local", data);
+  write(roomKey("snow27-local"), data);
   accept(data);
 }
+let connecting = false;
 async function connect() {
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) return;
+  if (!roomId || !me || online || connecting) return;
+  connecting = true;
+  $("#mode").textContent = "正在連接六人手帳…";
   try {
     const base = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
     const [sdk, auth, db] = await Promise.all(
@@ -198,71 +278,56 @@ async function connect() {
     );
     const app = sdk.initializeApp(firebaseConfig),
       account = auth.getAuth(app);
-    const ref = db.doc(db.getFirestore(app), "trips", "hokkaido_2027");
-    let revision = 0;
-    login = () =>
-      account.currentUser
-        ? subscribe(account.currentUser)
-        : auth
-            .signInWithPopup(account, new auth.GoogleAuthProvider())
-            .catch(() => toast("登入失敗，請確認授權網域"));
-    async function subscribe(user) {
-      const current = ++revision;
-      local();
-      if (!user) {
-        const draft = read("snow27-local", null);
-        if (draft) accept(draft);
-        return;
-      }
-
-      const run = (update) =>
-        db.runTransaction(ref.firestore, async (tx) => {
-          const snap = await tx.get(ref),
-            v = snap.exists() ? snap.data() : structuredClone(seed);
-          update?.(v);
-          if (!fits(v)) throw Error("capacity");
-          if (update || !snap.exists()) tx.set(ref, v);
-        });
-      try {
-        await run();
-        if (current !== revision) return;
-        if (!navigator.onLine) return local();
-        stopListen = db.onSnapshot(
-          ref,
-          { includeMetadataChanges: true },
-          (snap) => {
-            if (snap.metadata.fromCache) {
-              if (online) local();
-              return;
-            }
-            if (!snap.exists()) return local();
-            if (!online) connectChat(db, ref, user.uid);
-            online = true;
-            remote = run;
-            $("#mode").innerHTML =
-              '● 六人即時同步 <button data-act="logout">登出</button>';
-            accept(snap.data());
-          },
-          local,
-        );
-      } catch {
-        if (current === revision) {
-          local();
-          $("#mode").innerHTML =
-            '單機模式 ・ 請確認網路、帳號及資料庫權限 <button data-act="login">重試</button><button data-act="logout">登出</button>';
+    await account.authStateReady();
+    const user = account.currentUser?.isAnonymous
+      ? account.currentUser
+      : (await auth.signInAnonymously(account)).user;
+    const ref = db.doc(db.getFirestore(app), "snowTrips", roomId);
+    const run = (update) =>
+      db.runTransaction(ref.firestore, async (tx) => {
+        const snap = await tx.get(ref),
+          v = snap.exists() ? snap.data() : structuredClone(seed);
+        update?.(v);
+        if (!fits(v)) throw Error("capacity");
+        if (update || !snap.exists()) tx.set(ref, v);
+      });
+    await run();
+    if (!navigator.onLine) return local();
+    stopListen = db.onSnapshot(
+      ref,
+      { includeMetadataChanges: true },
+      (snap) => {
+        if (snap.metadata.fromCache) {
+          if (online) local();
+          return;
         }
-      }
-    }
-    auth.onAuthStateChanged(account, subscribe);
-    window.addEventListener("offline", () => {
-      revision++;
-      local();
-    });
-    window.logoutTrip = () => auth.signOut(account);
-  } catch {
-    local();
+        if (!snap.exists()) return local();
+        if (!online) connectChat(db, ref, user.uid);
+        online = true;
+        remote = run;
+        $("#mode").innerHTML =
+          '● 六人即時同步 <button data-act="invite">邀請旅伴</button>';
+        accept(snap.data());
+      },
+      () => local("請確認專屬規則"),
+    );
+  } catch (err) {
+    local(
+      err.code === "permission-denied"
+        ? "請確認連結與專屬規則"
+        : err.code?.startsWith("auth/")
+          ? "請確認已啟用匿名驗證"
+          : "連線失敗",
+    );
+  } finally {
+    connecting = false;
   }
 }
+window.addEventListener("offline", () => local());
+window.addEventListener("online", connect);
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#room=")) location.reload();
+});
 function identity() {
   popup(
     `<div class="welcome">${landscape()}</div><div class="center"><small>HOKKAIDO ・ 2027</small><h2>請問你是哪一位旅伴？</h2>
@@ -1048,19 +1113,20 @@ document.onclick = async (e) => {
       break;
     case "choose":
       me = names[+id];
-      write("traveler", me);
+      write(roomKey("traveler"), me);
       member();
       modal.close();
       if (!spinning) render();
+      connect();
       break;
     case "close":
       modal.close();
       break;
-    case "login":
-      login();
+    case "retry":
+      connect();
       break;
-    case "logout":
-      window.logoutTrip();
+    case "invite":
+      showInvite();
       break;
     case "tab":
       if (!spinning) switchTab(+id);
@@ -1228,7 +1294,7 @@ function cropHero() {
 }
 narrow.addEventListener("change", cropHero);
 cropHero();
-write("snow27", data);
+write(roomKey("snow27"), data);
 local();
 member();
 initTools();

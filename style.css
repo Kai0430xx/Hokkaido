@@ -1678,3 +1678,15 @@ nav .unread::after {
     height: clamp(195px, calc(100dvh - 520px), 510px);
   }
 }
+dialog textarea {
+  width: 100%;
+  min-height: 100px;
+  overflow-wrap: anywhere;
+}
+dialog #linkCopy,
+dialog #rulesCopy {
+  margin: 10px 0;
+}
+dialog p a {
+  text-decoration: underline;
+}

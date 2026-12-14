@@ -1,19 +1,15 @@
-// 在 Firebase 控制台替換下方六個信箱，再發布。請勿將真實信箱提交至公開 GitHub。
+// 使用「設定六人同步」產生專屬規則，勿直接發布這份含預留字的範本。
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function member() {
-      return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in [
-          'yong@example.invalid', 'sandy@example.invalid',
-          'kai@example.invalid', 'wuwu@example.invalid',
-          'loga@example.invalid', 'angela@example.invalid'
-        ];
-    }
-    match /trips/hokkaido_2027 {
-      allow read, create, update: if member();
+    match /snowTrips/{room} {
+      function member() {
+        return request.auth != null
+          && request.auth.token.firebase.sign_in_provider == 'anonymous'
+          && room.matches('[a-f0-9]{48}')
+          && room == 'ROOM_ID_HERE';
+      }
+      allow get, create, update: if member();
 
       match /messages/{messageId} {
         function validMessage(m) {

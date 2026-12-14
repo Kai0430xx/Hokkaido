@@ -76,7 +76,7 @@ function ownerId() {
   return channel?.owner || me;
 }
 function historyRows() {
-  if (!channel) return read("localChat", []);
+  if (!channel) return read(localChatKey, []);
   const old = (data.messages || []).map((m) => ({
     ...m,
     id: "old-" + m.id,
@@ -85,12 +85,16 @@ function historyRows() {
   return [...old, ...channel.rows];
 }
 function mine(m) {
-  return !m.legacy && (channel ? m.owner === ownerId() : m.sender === me);
+  return (
+    !m.legacy &&
+    (channel ? m.owner === ownerId() && m.sender === me : m.sender === me)
+  );
 }
 function updateUnread() {
   const nav = $('nav [data-id="5"]');
   if (!nav || !me) return;
-  const key = "lastSeen:" + (channel ? "cloud:" : "local:") + ownerId();
+  const key =
+    roomKey("lastSeen:") + (channel ? "cloud:" : "local:") + ownerId();
   const latest = historyRows()
     .slice()
     .reverse()
@@ -333,7 +337,7 @@ async function editMessage(m, face) {
       const rows = historyRows(),
         row = rows.find((r) => r.id === m.id);
       Object.assign(row, patch(row));
-      localStorage.setItem("localChat", JSON.stringify(rows));
+      localStorage.setItem(localChatKey, JSON.stringify(rows));
       refreshChat();
     }
   } catch {
@@ -372,7 +376,7 @@ async function sendMessage(form) {
     } else if (!channel) {
       const rows = historyRows();
       rows.push({ ...msg, id: uid(), time: Date.now() });
-      localStorage.setItem("localChat", JSON.stringify(rows));
+      localStorage.setItem(localChatKey, JSON.stringify(rows));
       refreshChat();
     } else throw Error();
     if (form.isConnected && scope === form.dataset.scope) {
@@ -398,5 +402,5 @@ document.addEventListener("visibilitychange", () => {
   if (document.readyState === "complete") updateUnread();
 });
 window.addEventListener("storage", (e) => {
-  if (e.key === "localChat" && !channel) refreshChat();
+  if (e.key === localChatKey && !channel) refreshChat();
 });
