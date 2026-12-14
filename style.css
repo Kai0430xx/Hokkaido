@@ -1545,3 +1545,136 @@ nav button:nth-child(6).current {
 .night .packLine button[data-act="removePack"]:not(:hover) {
   color: #ffacbd;
 }
+
+/* Conversation */
+nav .unread {
+  position: relative;
+}
+nav .unread::after {
+  content: "";
+  position: absolute;
+  right: 18%;
+  top: 3px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  background: #e44265;
+  border-radius: 50%;
+}
+.chat [hidden] {
+  display: none !important;
+}
+.chat {
+  position: relative;
+}
+#thread {
+  overflow-anchor: none;
+  height: clamp(240px, 48dvh, 640px);
+}
+#thread [data-chat="older"],
+#jump {
+  display: block;
+  margin: 0 auto;
+  background: #e4f1ff;
+  color: #1d3557;
+}
+#jump {
+  position: absolute;
+  right: 14px;
+  bottom: 84px;
+  box-shadow: var(--shadow);
+}
+#compose {
+  gap: 6px;
+}
+#compose input {
+  flex: 1;
+  min-width: 0;
+}
+#compose .primary {
+  width: auto;
+  flex: none;
+  padding-inline: 12px;
+  margin: 0;
+}
+#attach {
+  flex: none;
+  width: 44px;
+  background: #d9eaff;
+  color: #1d3557;
+  font-size: 22px;
+}
+.actions,
+.reactions,
+#replyBar,
+#attachment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.actions button {
+  font-size: 14px;
+  padding: 4px 7px;
+  min-width: 40px;
+}
+.actions button[data-chat="react"] {
+  font-size: 18px;
+}
+.mine .actions {
+  justify-content: flex-end;
+}
+.message > div {
+  max-width: calc(100% - 50px);
+}
+.quote {
+  white-space: normal;
+  font-size: 13px;
+  border-left: 3px solid #6595bc;
+  padding: 3px 7px;
+  background: #ffffff8c;
+  margin-bottom: 6px;
+}
+.photoLink {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  margin-block: 4px;
+}
+.photoLink img {
+  display: block;
+  width: min(190px, 45vw);
+  height: 145px;
+  object-fit: contain;
+  background: #ffffff77;
+}
+.chatZoom {
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: contain;
+}
+.reactions button {
+  font-size: 23px;
+  padding: 5px;
+}
+.reactions button[aria-pressed="true"] {
+  background: #a2d2ff;
+}
+#attachment img {
+  width: 72px;
+  height: 64px;
+  object-fit: contain;
+}
+#replyBar span {
+  flex: 1;
+  font-size: 14px;
+}
+#attachment button,
+#replyBar button {
+  font-size: 22px;
+}
+@media (max-width: 740px) {
+  #thread {
+    height: clamp(195px, calc(100dvh - 520px), 510px);
+  }
+}

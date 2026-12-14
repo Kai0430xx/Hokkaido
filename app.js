@@ -157,7 +157,8 @@ function local() {
   online = false;
   remote = null;
   stopListen?.();
-  if (tab === 5) refreshChat();
+  disconnectChat();
+  refreshChat();
   $("#mode").innerHTML =
     (login ? "單機預覽模式（本機變更不會上傳）" : "單機預覽模式（尚未連線）") +
     (login ? ' <button data-act="login">Google 登入同步</button>' : "");
@@ -165,8 +166,8 @@ function local() {
 function accept(v) {
   data = v;
   write("snow27", data);
-  if (tab === 5) refreshChat();
-  else if (!spinning) render();
+  if (!spinning && tab !== 5) render();
+  refreshChat();
 }
 // Leave headroom below Firestore's 1 MiB document limit.
 const fits = (v) => new Blob([JSON.stringify(v)]).size < 880000;
@@ -235,6 +236,7 @@ async function connect() {
               return;
             }
             if (!snap.exists()) return local();
+            if (!online) connectChat(db, ref, user.uid);
             online = true;
             remote = run;
             $("#mode").innerHTML =
@@ -873,91 +875,6 @@ function help() {
  ${title("help", "日文指路卡")}<div class="categories">${categories.map((c) => button("category", c, c, c === category ? "selected" : "")).join("")}</div><div class="grid">${phrases.map(([cn, jp, rom, group = "常用"], i) => (category !== "全部" && category !== group ? "" : button("phrase", `${cn}<h3 lang="ja">${jp}</h3><small>${rom}</small>`, i, "phrase"))).join("")}</div>`
   );
 }
-// The same trip transaction and six-person allowlist protect the latest 100 messages.
-const chatTime = new Intl.DateTimeFormat("zh-TW", {
-  timeZone: "Asia/Tokyo",
-  month: "numeric",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-const chatLimit = 100;
-function chat() {
-  return (
-    title("chat", "雪國聊天室") +
-    `<article class="chat"><p id="chatState" role="status"></p>
- <div id="thread" role="log" aria-label="聊天訊息" tabindex="0"></div>
- <form id="compose"><input required maxlength="300" aria-label="訊息" placeholder="和旅伴聊聊…" autocomplete="off"><button class="primary">送出</button></form></article>`
-  );
-}
-function refreshChat() {
-  const thread = $("#thread");
-  if (!thread) return;
-  const bottom =
-    thread.scrollHeight - thread.scrollTop - thread.clientHeight < 48;
-  const previous = thread.scrollTop;
-  $("#chatState").textContent =
-    (online ? "六人同步中，旅伴可看到新訊息。" : "單機模式，旅伴看不到本機留言。連線後只同步新訊息。") +
-    `只保留最近 ${chatLimit} 則（日本時間）。`;
-  $("#compose button").textContent = online ? "送出" : "存本機";
-  const messages = online ? data.messages || [] : read("localChat", []);
-  thread.innerHTML =
-    messages
-      .map(({ sender, text, time }) => {
-        const i = names.indexOf(sender);
-        if (
-          i < 0 ||
-          !Number.isFinite(time) ||
-          !Number.isFinite(new Date(time).getTime())
-        )
-          return "";
-        return `<div class="message ${sender === me ? "mine" : ""}"><span style="background:${colors[i]}">${animal(i)}</span><div><small>${sender} ・ ${chatTime.format(time)}</small><div class="bubble">${esc(text)}</div></div></div>`;
-      })
-      .join("") || '<p class="center">還沒有訊息，來討論第一餐吧！</p>';
-  thread.scrollTop = bottom ? thread.scrollHeight : previous;
-}
-async function sendMessage(form) {
-  const input = form.querySelector("input"),
-    submit = form.querySelector("button");
-  const message = {
-    sender: me,
-    text: input.value.trim(),
-    time: Date.now(),
-    id: uid(),
-  };
-  if (!me || !message.text || submit.disabled) return;
-  const append = (list) => [...(list || []), message].slice(-chatLimit);
-  submit.disabled = true;
-  input.readOnly = true;
-  try {
-    if (remote) {
-      await remote((v) => {
-        v.messages = append(v.messages);
-      });
-    } else {
-      localStorage.setItem(
-        "localChat",
-        JSON.stringify(append(read("localChat", []))),
-      );
-      refreshChat();
-    }
-    input.value = "";
-    const log = $("#thread");
-    if (log) log.scrollTop = log.scrollHeight;
-  } catch (e) {
-    toast(
-      e.message === "capacity"
-        ? "容量不足，請先移除部分照片"
-        : "訊息未送出，請檢查連線或儲存空間後重試",
-    );
-  } finally {
-    submit.disabled = false;
-    input.readOnly = false;
-    if (form.isConnected) input.focus();
-  }
-}
-
 // Small animated scenes above each section.
 const scenes = [
   "",
@@ -1082,15 +999,8 @@ function render() {
     page
       .querySelector(".row h2")
       .insertAdjacentHTML("beforeend", vignette(tab));
-  if (tab === 5) {
-    refreshChat();
-    $("#compose").onsubmit = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      sendMessage(e.target);
-    };
-  }
-
+  if (tab === 5) mountChat();
+  updateUnread();
   if (tab === 0) {
     const tabs = $(".tabs"),
       active = $(".active");

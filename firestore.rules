@@ -2,8 +2,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /trips/hokkaido_2027 {
-      allow read, create, update: if request.auth != null
+    function member() {
+      return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
@@ -11,6 +11,39 @@ service cloud.firestore {
           'kai@example.invalid', 'wuwu@example.invalid',
           'loga@example.invalid', 'angela@example.invalid'
         ];
+    }
+    match /trips/hokkaido_2027 {
+      allow read, create, update: if member();
+
+      match /messages/{messageId} {
+        function validMessage(m) {
+          return m.keys().hasOnly(['sender','owner','text','photo','reply','created','removed','reactions'])
+            && m.sender in ['Yong','Sandy','Kai','Wuwu','Loga','Angela']
+            && m.owner == request.auth.uid && m.created == request.time
+            && m.text is string && m.text.size() <= 1000
+            && m.photo is string && m.photo.size() <= 28000
+            && (m.photo == '' || m.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))
+            && (m.text != '' || m.photo != '')
+            && m.reply is string && m.reply.size() <= 128
+            && m.removed == false && m.reactions == {};
+        }
+        function react(before, after) {
+          return after.diff(before).affectedKeys().hasOnly(['reactions'])
+            && after.reactions.diff(before.reactions).affectedKeys().hasOnly([request.auth.uid])
+            && (!(request.auth.uid in after.reactions)
+              || after.reactions[request.auth.uid] in ['❤️','👍','😂','😮','😢','🎉']);
+        }
+        function recall(before, after) {
+          return before.owner == request.auth.uid
+            && after.diff(before).affectedKeys().hasOnly(['text','photo','reply','removed','reactions'])
+            && after.removed == true && after.text == '' && after.photo == ''
+            && after.reply == '' && after.reactions == {};
+        }
+        allow read: if member();
+        allow create: if member() && validMessage(request.resource.data);
+        allow update: if member() && resource.data.removed == false
+          && (react(resource.data, request.resource.data) || recall(resource.data, request.resource.data));
+      }
     }
   }
 }
