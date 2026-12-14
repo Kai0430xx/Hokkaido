@@ -569,14 +569,6 @@ canvas {
   border-top: 36px solid #e14f68;
   transform-origin: 50% 0;
 }
-.turn i {
-  animation: tick 0.16s ease-in-out infinite alternate;
-}
-@keyframes tick {
-  to {
-    transform: rotate(24deg);
-  }
-}
 #outfit {
   display: flex;
   align-items: center;
@@ -669,8 +661,7 @@ pre {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #snow,
-  .turn i {
+  #snow {
     display: none;
   }
 }
@@ -861,4 +852,163 @@ button[data-act="deleteWish"] {
 }
 button[data-act="spin"] {
   white-space: normal;
+}
+
+/* A stationary frame around the rotating wheel keeps the page width fixed. */
+.rim {
+  overflow: hidden;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: #ffcf61;
+  padding: 6px;
+  box-shadow:
+    0 5px 0 var(--ink),
+    0 10px 14px #34568724;
+}
+.rim canvas {
+  border-width: 2px;
+  transform-origin: center;
+}
+.wheel i {
+  filter: drop-shadow(0 3px 0 var(--ink));
+}
+.wheel i::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -32px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff4d5;
+}
+.wheel + .primary {
+  background: #ffcc53;
+  letter-spacing: 0.04em;
+}
+.sparkles,
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.sparkles b {
+  position: absolute;
+  color: white;
+  font-size: 24px;
+  text-shadow: 0 1px 2px #4183af;
+}
+.sparkles b:nth-child(1) {
+  left: 55%;
+  top: 12%;
+}
+.sparkles b:nth-child(2) {
+  right: 4%;
+  top: 52%;
+  animation-delay: -1.3s;
+  color: #fff1a4;
+}
+.sparkles b:nth-child(3) {
+  left: 44%;
+  bottom: 5%;
+  font-size: 18px;
+  animation-delay: -0.7s;
+}
+.confetti i {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+}
+nav .current {
+  background: #cdeaff;
+  box-shadow: inset 0 -3px #99c9ed;
+}
+nav button:nth-child(2).current {
+  background: #ffe4b0;
+  box-shadow: inset 0 -3px #ffc460;
+}
+nav button:nth-child(3).current {
+  background: #ffdae3;
+  box-shadow: inset 0 -3px #ffaabd;
+}
+nav button:nth-child(4).current {
+  background: #ccf0e6;
+  box-shadow: inset 0 -3px #95d9cf;
+}
+nav button:nth-child(5).current {
+  background: #e8dfff;
+  box-shadow: inset 0 -3px #c8b6ee;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sparkles b {
+    animation-name: glint;
+    animation-duration: 2.8s;
+    animation-iteration-count: infinite;
+  }
+  .confetti i {
+    animation: celebrate 1.25s ease-out both;
+  }
+  nav .current svg,
+  .tabs .active span,
+  #member .pet {
+    animation: hop 0.48s ease-out;
+  }
+  .people .pet {
+    animation: hop 0.55s ease-out;
+  }
+  .people button:nth-child(even) .pet {
+    animation-delay: 0.12s;
+  }
+  dialog[open]:not(.full) {
+    animation: unfold 0.27s ease-out;
+  }
+  #page > .row:first-child h2 svg {
+    animation: hop 0.5s ease-out;
+  }
+  input[type="checkbox"]:checked {
+    animation: pop 0.3s ease-out;
+  }
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(20deg);
+  }
+}
+@keyframes celebrate {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(205px) rotate(470deg);
+    opacity: 0;
+  }
+}
+@keyframes hop {
+  35% {
+    transform: translateY(-5px) rotate(-8deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(5deg);
+  }
+}
+@keyframes pop {
+  45% {
+    transform: scale(1.22);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
 }

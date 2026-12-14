@@ -454,7 +454,7 @@ function supper() {
   return (
     title("bowl", "札幌宵夜命運轉盤") +
     `<div class="grid"><article class="center">
- <div class="wheel"><canvas width="800" height="800"></canvas><i></i></div>
+ <div class="wheel"><div class="rim"><canvas width="800" height="800"></canvas></div><i></i></div>
  ${button("spin", a.length ? "開始轉動" : "請先新增選項", "", "primary")}
  ${r ? button("result", "上次抽中 ・ " + esc(r.food), "", "last") : ""}</article>
  <article><h3>今晚想吃什麼？</h3><form id="food"><input aria-label="宵夜選項" placeholder="輸入宵夜選項" required maxlength="30"><button>新增</button></form>
@@ -486,7 +486,20 @@ function drawWheel() {
     ctx.font = "bold " + Math.min(31, 1000 / a.length) + "px sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.fillText(s, 375, 0, 290);
+    ctx.fillText(s, 348, 0, 270);
+    ctx.restore();
+  });
+  a.forEach((_, i) => {
+    // A brass peg at each slice boundary passes under the pointer.
+    ctx.save();
+    ctx.rotate(arc * (i + 0.5) - Math.PI / 2);
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(380, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffcc53";
+    ctx.strokeStyle = ink;
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   });
   ctx.fillStyle = ink;
@@ -501,7 +514,7 @@ function drawWheel() {
 function result(r) {
   const now = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   const d = days.findIndex((_, i) => now === "2027-01-" + (10 + i));
-  popup(`<div class="center">🎉 ${esc(r.by)} 抽中了<h2>${esc(r.food)}</h2><select aria-label="加入哪一天" id="target">${options(dayNames, dayNames[d < 0 ? day : d])}</select>
+  popup(`<div class="confetti" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${i * 5.5}%;background:${colors[i % 6]};animation-delay:${((i * 7) % 13) * 35}ms"></i>`).join("")}</div><div class="center">🎉 ${esc(r.by)} 抽中了<h2>${esc(r.food)}</h2><select aria-label="加入哪一天" id="target">${options(dayNames, dayNames[d < 0 ? day : d])}</select>
  <button class="primary" id="append">一鍵加入今日行程</button></div>`);
   $("#append").onclick = () => {
     const n = $("#target").selectedIndex,
@@ -525,25 +538,28 @@ async function spin() {
   const wheel = $("canvas"),
     pin = $(".wheel i"),
     step = 360 / a.length;
-  const start = wheelAngle,
-    travel = 1080 + ((360 - i * step - (start % 360) + 360) % 360);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Keep the user-triggered spin visible even when decorative motion is off.
+  const start = wheelAngle;
+  const travel = (reduced ? 360 : 1080) + ((720 - i * step - start) % 360);
+  const duration = reduced ? 4800 : 7600;
   const spinButton = $('[data-act="spin"]');
   spinButton.textContent = "轉動中…";
   // Integrate a short acceleration followed by steady friction.
   const ramp = 0.16;
   let last = Math.round(start / step);
   await new Promise((resolve) => {
-    const begin = performance.now();
+    let begin;
     function frame(now) {
-      const t = reduced ? 1 : Math.min(1, Math.max(0, (now - begin) / 7600));
+      begin ??= now;
+      const t = Math.min(1, (now - begin) / duration);
       const progress =
         t < ramp ? (t * t) / ramp : 1 - (1 - t) ** 2 / (1 - ramp);
       wheelAngle = start + travel * progress;
       wheel.style.transform = "rotate(" + wheelAngle + "deg)";
       const slot = Math.round(wheelAngle / step);
       if (slot !== last && !reduced) {
-        pin.animate(
+        pin.animate?.(
           [
             { transform: "rotate(0deg)" },
             { transform: "rotate(-27deg)" },
@@ -554,14 +570,15 @@ async function spin() {
         );
         last = slot;
       }
-      spinButton.textContent = a[((-slot % a.length) + a.length) % a.length];
+      const current = a[((-slot % a.length) + a.length) % a.length];
+      if (spinButton.textContent !== current) spinButton.textContent = current;
       if (t < 1) requestAnimationFrame(frame);
       else resolve();
     }
     requestAnimationFrame(frame);
   });
   wheelAngle %= 360;
-  if (!reduced) await new Promise((done) => setTimeout(done, 550));
+  await new Promise((done) => setTimeout(done, 500));
   spinButton.textContent = "開始轉動";
   spinning = false;
   page.inert = false;
@@ -1047,7 +1064,7 @@ page.onchange = (e) => {
 $("#brand").innerHTML = icon("mountain") + " 雪國手帳";
 $("#hero").innerHTML =
   landscape() +
-  `<div class="intro"><small>✦ &nbsp; H O K K A I D O &nbsp; • &nbsp; 2027</small><h1>北海道<span class="break"></span>六人雪國手帳</h1><span>${icon("cal")} 2027.01.10 — 01.15</span></div>`;
+  `<div class="sparkles" aria-hidden="true"><b>✦</b><b>✦</b><b>✦</b></div><div class="intro"><small>✦ &nbsp; H O K K A I D O &nbsp; • &nbsp; 2027</small><h1>北海道<span class="break"></span>六人雪國手帳</h1><span>${icon("cal")} 2027.01.10 — 01.15</span></div>`;
 $("#snow").innerHTML = Array.from(
   { length: 42 },
   () =>
