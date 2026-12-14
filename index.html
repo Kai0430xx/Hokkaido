@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- 在 app.js 開頭貼入 Firebase 網頁設定。啟用 Google 登入，Firestore 僅允許六位指定 UID 存取 trips/hokkaido_2027。 -->
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fdfbf7" />
+    <title>2027 北海道六人雪國手帳</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;600;800&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div id="snow" aria-hidden="true"></div>
+    <header>
+      <div class="bar">
+        <strong id="brand">雪國手帳</strong><span id="mode" role="status"></span
+        ><button id="member" data-act="identity">選擇旅伴</button>
+      </div>
+    </header>
+    <main>
+      <section id="hero"></section>
+      <section id="page"></section>
+    </main>
+    <nav aria-label="功能分頁"></nav>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
