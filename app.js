@@ -21,6 +21,7 @@ const colors = [
 ];
 const ink = "#1D3557";
 const paths = {
+  chat: "M2 3H22V18H13L6 22V18H2ZM6 10H7M11 10H12M16 10H17",
   book: "M12 5Q7 2 2 4V20Q7 18 12 21Q17 18 22 20V4Q17 2 12 5V21",
   bowl: "M2 12H22Q21 20 12 20T2 12M8 21H16M7 9C4 6 10 6 7 3M13 9C10 6 16 6 13 3M19 9L22 4",
   gift: "M3 11V21H21V11M2 7H22V11H2ZM12 7V21M12 7C0 8 6 -4 12 7C18 -4 24 8 12 7",
@@ -58,7 +59,8 @@ function landscape() {
  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#92cbef"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient>
  <g id="fir"><path fill="#437d89" d="M0 -100L-22 -52H-14L-32 -21H-21L-40 0H40L21 -21H32L14 -52H22Z"/><path fill="#fff" d="M0 -102L-21 -56L-4 -65L0 -59L20 -55ZM-12 -53L-30 -25L-4 -38L22 -28L12 -50L0 -44Z"/></g>
  <g id="house" stroke="#49667b" stroke-width="3" stroke-linejoin="round"><path fill="#df8761" d="M0 0V-50L40 -91L80 -50V0Z"/><path fill="#bc644c" d="M80 0V-50H141V0Z"/><path fill="white" d="M-10 -47L38 -101H105L153 -47H77L39 -85L-6 -39Z"/><path fill="#ffd76c" d="M15 -37H34V-17H15ZM99 -37H120V-16H99Z"/><path fill="#714c43" d="M48 0V-36H67V0"/></g></defs>
- <path fill="url(#sky)" d="M0 0H1100V260H0Z"/><circle cx="915" cy="66" r="36" fill="#ffe49b"/>
+ <path fill="url(#sky)" d="M0 0H1100V260H0Z"/><circle class="sun" cx="915" cy="66" r="36" fill="#ffe49b"/>
+ <g class="moon"><path fill="#fff1b3" d="M941 14A31 31 0 1 0 978 54A34 34 0 0 1 941 14Z"/><path fill="none" stroke="#9efede" stroke-width="13" opacity=".28" d="M430 37Q536 115 689 24T924 32"/></g>
  <path class="cloud" fill="white" opacity=".78" d="M480 74Q496 54 523 60Q558 13 595 61Q629 53 653 74ZM965 40Q983 15 1007 27Q1035 -14 1074 29L1140 40Z"/>
  <path fill="#87b9db" d="M0 145L212 62L385 145L535 98L598 121L742 32L808 80L832 68L961 138L1100 75V260H0Z"/>
  <path fill="#fff" d="M598 121L742 32L808 80L832 68L904 107L838 88L821 105L756 66L778 110L728 76L691 111L700 81Z"/>
@@ -155,6 +157,7 @@ function local() {
   online = false;
   remote = null;
   stopListen?.();
+  if (tab === 5) refreshChat();
   $("#mode").innerHTML =
     (login ? "單機預覽模式（本機變更不會上傳）" : "單機預覽模式（尚未連線）") +
     (login ? ' <button data-act="login">Google 登入同步</button>' : "");
@@ -162,7 +165,8 @@ function local() {
 function accept(v) {
   data = v;
   write("snow27", data);
-  if (!spinning) render();
+  if (tab === 5) refreshChat();
+  else if (!spinning) render();
 }
 // Leave headroom below Firestore's 1 MiB document limit.
 const fits = (v) => new Blob([JSON.stringify(v)]).size < 880000;
@@ -869,12 +873,222 @@ function help() {
  ${title("help", "日文指路卡")}<div class="categories">${categories.map((c) => button("category", c, c, c === category ? "selected" : "")).join("")}</div><div class="grid">${phrases.map(([cn, jp, rom, group = "常用"], i) => (category !== "全部" && category !== group ? "" : button("phrase", `${cn}<h3 lang="ja">${jp}</h3><small>${rom}</small>`, i, "phrase"))).join("")}</div>`
   );
 }
+// The same trip transaction and six-person allowlist protect the latest 100 messages.
+const chatTime = new Intl.DateTimeFormat("zh-TW", {
+  timeZone: "Asia/Tokyo",
+  month: "numeric",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+function chat() {
+  return (
+    title("chat", "雪國聊天室") +
+    `<article class="chat"><p id="chatState"></p>
+ <div id="thread" role="log" aria-label="聊天訊息" tabindex="0"></div>
+ <form id="compose"><input required maxlength="300" aria-label="訊息" placeholder="和旅伴聊聊…" autocomplete="off"><button class="primary">送出</button></form></article>`
+  );
+}
+function refreshChat() {
+  const thread = $("#thread");
+  if (!thread) return;
+  const bottom =
+    thread.scrollHeight - thread.scrollTop - thread.clientHeight < 48;
+  const previous = thread.scrollTop;
+  $("#chatState").textContent =
+    (online ? "六人同步" : "僅此裝置可見，登入後不會上傳") +
+    " ・ 日本時間 ・ 最近 100 則";
+  const messages = online ? data.messages || [] : read("localChat", []);
+  thread.innerHTML =
+    messages
+      .map(({ sender, text, time }) => {
+        const i = names.indexOf(sender);
+        if (
+          i < 0 ||
+          !Number.isFinite(time) ||
+          !Number.isFinite(new Date(time).getTime())
+        )
+          return "";
+        return `<div class="message ${sender === me ? "mine" : ""}"><span style="background:${colors[i]}">${animal(i)}</span><div><small>${sender} ・ ${chatTime.format(time)}</small><div class="bubble">${esc(text)}</div></div></div>`;
+      })
+      .join("") || '<p class="center">還沒有訊息，來討論第一餐吧！</p>';
+  thread.scrollTop = bottom ? thread.scrollHeight : previous;
+}
+async function sendMessage(form) {
+  const input = form.querySelector("input"),
+    submit = form.querySelector("button");
+  const message = {
+    sender: me,
+    text: input.value.trim(),
+    time: Date.now(),
+    id: uid(),
+  };
+  if (!me || !message.text || submit.disabled) return;
+  const append = (list) => [...(list || []), message].slice(-100);
+  submit.disabled = true;
+  input.readOnly = true;
+  try {
+    if (remote) {
+      await remote((v) => {
+        v.messages = append(v.messages);
+      });
+    } else {
+      localStorage.setItem(
+        "localChat",
+        JSON.stringify(append(read("localChat", []))),
+      );
+      refreshChat();
+    }
+    input.value = "";
+    const log = $("#thread");
+    if (log) log.scrollTop = log.scrollHeight;
+  } catch (e) {
+    toast(
+      e.message === "capacity"
+        ? "容量不足，請先移除部分照片"
+        : "訊息未送出，請檢查連線或儲存空間後重試",
+    );
+  } finally {
+    submit.disabled = false;
+    input.readOnly = false;
+    if (form.isConnected) input.focus();
+  }
+}
+
+// Small animated scenes above each section.
+const scenes = [
+  "",
+  '<path class="steam" d="M88 41q-8 -6 0 -13t0 -13M102 44q-8 -6 0 -13t0 -13M116 41q-8 -6 0 -13t0 -13" stroke="#7299bc" fill="none"/><ellipse cx="102" cy="54" rx="35" ry="8" fill="#ffcd67"/><path fill="#ff8f83" d="M67 54Q102 64 137 54Q132 82 102 82T67 54"/><path d="M110 52l26 -29M114 53l27 -22"/>',
+  '<g class="cart"><path fill="#fff" d="M63 22h10l12 42h44l11 -32H76"/><path fill="#ff91a6" d="M87 47h42v16H87zM85 40h46v8H85z"/><path d="M108 63V40C81 17 82 46 108 40C133 18 134 46 108 40" fill="#ffcf63"/><circle cx="90" cy="73" r="6" fill="#6182a0"/><circle cx="125" cy="73" r="6" fill="#6182a0"/></g>',
+  '<g class="scarf"><path d="M49 60Q90 79 114 44L139 57Q97 97 49 74Z" fill="#fc8d92"/><path d="M114 44l8 -9m0 14l9 -9m0 13l9 -8"/></g><text x="107" y="33" fill="#5998ce" stroke="none" font-size="30">❄</text>',
+  '<g class="hello"><path fill="white" d="M85 10h51q9 0 9 10v26q0 9 -9 9H96L76 67l5 -13q-6 -3 -6 -9V20q0 -10 10 -10Z"/><text x="79" y="41" font-size="20" stroke="none" fill="#1d3557">どうぞ</text></g>',
+  '<g fill="#fff"><path d="M85 10h50q10 0 10 10v25q0 10 -10 10H98L78 68l4 -14q-7 -3 -7 -9V20q0 -10 10 -10Z"/><g fill="#ff8fa3"><circle cx="94" cy="33" r="5"/><circle cx="110" cy="33" r="5"/><circle cx="126" cy="33" r="5"/></g></g>',
+];
+function vignette(i) {
+  if (!i) return "";
+  const face = animal([0, 2, 5, 4, 3, 1][i]).replace(
+    'class="pet"',
+    'x="0" y="6" width="80" height="80"',
+  );
+  return `<svg aria-hidden="true" class="vignette scene${i}" viewBox="0 0 155 90"><ellipse cx="73" cy="79" rx="68" ry="6" fill="#afd8f0" opacity=".5"/><g class="friend">${face}</g><g stroke="#1d3557" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${scenes[i]}</g></svg>`;
+}
+
+// Japan has no daylight saving time.
+function applyTheme() {
+  const hour = (new Date().getUTCHours() + 9) % 24,
+    mode = $("#theme").value;
+  document.documentElement.classList.toggle(
+    "night",
+    mode === "夜晚" || (mode === "自動" && (hour >= 18 || hour < 6)),
+  );
+}
+const cities = {
+  札幌: [43.062, 141.354],
+  旭川: [43.77, 142.365],
+  美瑛: [43.59, 142.47],
+  富良野: [43.34, 142.38],
+  登別: [42.41, 141.11],
+  洞爺湖: [42.56, 140.82],
+  小樽: [43.19, 140.99],
+  千歲: [42.82, 141.65],
+};
+function condition(code) {
+  if (code === 0) return "☀️ 晴朗";
+  if (code <= 3) return "☁️ 多雲";
+  if (code <= 48) return "🌫️ 霧";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+    return "❄️ 降雪";
+  if (code >= 95) return "⛈️ 雷雨";
+  return "🌧️ 降雨";
+}
+let weatherRequest;
+async function weather() {
+  const city = $("#city").value,
+    [latitude, longitude] = cities[city],
+    key = "weather:" + city;
+  weatherRequest?.abort();
+  const request = (weatherRequest = new AbortController());
+  const timer = setTimeout(() => request.abort(), 10000);
+  const show = (v, label) =>
+    ($("#conditions").textContent = v
+      ? `${condition(v.weather_code)} ${v.temperature_2m}°C ｜體感 ${v.apparent_temperature}°C ・ ${v.time.replace("T", " ").slice(5)} 日本時間${label}`
+      : label);
+  const previous = read(key, null);
+  show(previous, " 更新中…");
+  try {
+    const params = new URLSearchParams({
+      latitude,
+      longitude,
+      current: "temperature_2m,apparent_temperature,weather_code",
+      timezone: "Asia/Tokyo",
+    });
+    const res = await fetch(
+      "https://api.open-meteo.com/v1/forecast?" + params,
+      { signal: request.signal },
+    );
+    if (!res.ok) throw Error();
+    const { current: v } = await res.json();
+    if (
+      !v ||
+      ![v.temperature_2m, v.apparent_temperature, v.weather_code].every(
+        Number.isFinite,
+      ) ||
+      typeof v.time !== "string"
+    )
+      throw Error();
+    if (request === weatherRequest) {
+      write(key, v);
+      show(v, "");
+    }
+  } catch {
+    if (request === weatherRequest)
+      show(previous, previous ? "（上次資料）" : "暫時無法更新天氣，請重試");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function initTools() {
+  $("#theme").innerHTML = options(
+    ["自動", "白天", "夜晚"],
+    read("theme", "自動"),
+  );
+  $("#theme").onchange = (e) => {
+    write("theme", e.target.value);
+    applyTheme();
+  };
+  applyTheme();
+  setInterval(applyTheme, 60000);
+  $("#city").innerHTML = options(Object.keys(cities), read("city", "札幌"));
+  $("#city").onchange = (e) => {
+    write("city", e.target.value);
+    weather();
+  };
+  $("#refresh").onclick = weather;
+  weather();
+  setInterval(weather, 900000);
+  window.addEventListener("online", weather);
+}
+
 // Navigation and delegated controls
-const views = [schedule, supper, wishlist, packing, help];
+const views = [schedule, supper, wishlist, packing, help, chat];
 function render() {
   const draft = $("#food input")?.value,
     focus = document.activeElement === $("#food input");
   page.innerHTML = views[tab]();
+  if (tab)
+    page
+      .querySelector(".row h2")
+      .insertAdjacentHTML("beforeend", vignette(tab));
+  if (tab === 5) {
+    refreshChat();
+    $("#compose").onsubmit = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      sendMessage(e.target);
+    };
+  }
+
   if (tab === 0) {
     const tabs = $(".tabs"),
       active = $(".active");
@@ -896,11 +1110,12 @@ function switchTab(i) {
     "許願池",
     "穿搭打包",
     "救命日文",
+    "聊天室",
   ]
     .map((s, j) =>
       button(
         "tab",
-        icon(["book", "bowl", "gift", "bag", "help"][j]) + s,
+        icon(["book", "bowl", "gift", "bag", "help", "chat"][j]) + s,
         j,
         j === tab ? "current" : "",
       ),
@@ -1104,6 +1319,7 @@ cropHero();
 write("snow27", data);
 local();
 member();
+initTools();
 switchTab(0);
 if (!me) identity();
 connect();

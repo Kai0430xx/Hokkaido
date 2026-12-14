@@ -512,7 +512,7 @@ label:has(input[type="checkbox"]) {
   cursor: pointer;
   margin: 2px 0;
 }
-label:has(:checked) {
+label:has(input:checked) {
   color: #33715a;
 }
 form .primary,
@@ -1165,5 +1165,368 @@ nav button:nth-child(5).current {
   100% {
     transform: translate(12px, 42px);
     opacity: 0;
+  }
+}
+
+/* Weather and Japan-time theme switch */
+.forecast,
+.forecast label,
+#compose,
+.message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.forecast {
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin: 14px 0;
+  border: 1px solid #a5bfd2;
+  background: #edf7ff;
+  border-radius: 16px;
+  font-size: 14px;
+}
+.forecast div {
+  flex: 1;
+}
+.forecast label {
+  margin: 0;
+  gap: 5px;
+  white-space: nowrap;
+}
+.forecast select {
+  width: auto;
+  font-size: 16px;
+}
+.forecast a {
+  min-height: 0;
+  padding: 0;
+  font-size: 12px;
+  text-decoration: underline;
+}
+#refresh {
+  font-size: 25px;
+  width: 44px;
+}
+nav button:nth-child(6).current {
+  background: #ffdbb8;
+  box-shadow: inset 0 -3px #e6ac79;
+}
+.bar {
+  height: auto;
+}
+@media (max-width: 740px) {
+  .forecast {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .forecast div {
+    order: 4;
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+  .forecast select {
+    padding: 4px;
+  }
+  nav {
+    gap: 0;
+  }
+  nav button {
+    flex-direction: column;
+    font-size: clamp(11px, 3.2vw, 14px);
+    gap: 4px;
+  }
+}
+.vignette {
+  width: clamp(75px, 14vw, 142px);
+  flex: none;
+}
+@media (max-width: 450px) {
+  #page > .row:first-child h2:has(.vignette) > .icon {
+    display: none;
+  }
+  .vignette {
+    width: 68px;
+  }
+  #page > .row:first-child h2:has(.vignette) {
+    font-size: 17px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vignette .friend,
+  .vignette .hello,
+  .vignette .scarf {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: nod 3s infinite ease-in-out;
+  }
+  .vignette .steam {
+    animation: steam 2.3s infinite ease-out;
+  }
+  .vignette .cart {
+    animation: roll 3.4s infinite ease-in-out;
+  }
+  .vignette .scarf {
+    transform-origin: left center;
+    animation-duration: 1.8s;
+  }
+  .scene3 .friend {
+    animation: shiver 3s infinite;
+  }
+  .vignette .hello {
+    animation: hello 3s infinite;
+  }
+  .scene5 circle {
+    animation: typing 1.2s infinite;
+  }
+  .scene5 circle:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .scene5 circle:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes nod {
+  50% {
+    transform: rotate(-7deg) translateY(-4px);
+  }
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(4px, -13px);
+  }
+}
+@keyframes roll {
+  50% {
+    transform: translateX(11px);
+  }
+}
+@keyframes shiver {
+  10%,
+  20%,
+  30% {
+    transform: translateX(3px);
+  }
+  15%,
+  25%,
+  35% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes hello {
+  0%,
+  100% {
+    transform: scale(0.86) rotate(5deg);
+  }
+  45% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes typing {
+  25% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: none;
+  }
+}
+.chat {
+  max-width: 800px;
+  margin: auto;
+  padding: 12px;
+}
+#chatState {
+  text-align: center;
+  font-size: 13px;
+}
+#thread {
+  height: clamp(220px, 41dvh, 550px);
+  overflow: auto;
+  padding: 10px 0;
+  border-block: 1px dashed #99b8cc;
+  overscroll-behavior: contain;
+}
+.message {
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+.message > span {
+  border-radius: 50%;
+  flex: none;
+}
+.message > div {
+  max-width: 76%;
+  min-width: 0;
+}
+.mine {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.bubble {
+  background: #f4ebdb;
+  border-radius: 2px 15px 15px 15px;
+  padding: 10px 14px;
+  text-align: left;
+  white-space: pre-wrap;
+  width: fit-content;
+  color: #1d3557;
+}
+.mine .bubble {
+  margin-left: auto;
+  border-radius: 15px 2px 15px 15px;
+  background: #d1ebff;
+}
+#compose {
+  padding-block: 12px 4px;
+}
+.moon,
+.night .sun {
+  display: none;
+}
+.night .moon {
+  display: inline;
+}
+.night #sky stop:first-child {
+  stop-color: #122049;
+}
+.night #sky stop:last-child {
+  stop-color: #596ba2;
+}
+.night .scene .cloud {
+  opacity: 0.2;
+}
+.night .scene path[fill="#ffd76c"] {
+  filter: drop-shadow(0 0 7px #ffc03c);
+}
+.night .scene > path[fill="#fff"] {
+  fill: #c3d6f1;
+}
+.night #hero:before {
+  background: linear-gradient(
+    90deg,
+    #182c52 0%,
+    #182c52ed 37%,
+    transparent 62%
+  );
+}
+.night {
+  --paper: #14223b;
+  color: #edf5ff;
+}
+.night :is(header, nav) {
+  background: #192c49;
+  border-color: #68819f;
+}
+.night
+  :is(
+    article,
+    .forecast,
+    dialog:not(.full),
+    .tabs button:not(.active),
+    .phrase,
+    .people button,
+    .categories button:not(.selected)
+  ) {
+  background: #233956;
+  border-color: #637d99;
+  color: #edf5ff;
+}
+.night :is(p, small, .row h2 .icon) {
+  color: #bdd7ef;
+}
+.night
+  :is(
+    input,
+    select,
+    .primary,
+    .active,
+    .current,
+    .selected,
+    .intro span,
+    #member,
+    .close,
+    .phones a,
+    .tools a,
+    mark,
+    .number,
+    #food button,
+    .last,
+    .option button,
+    .packForm button,
+    article .row button,
+    article > button,
+    .full
+  ) {
+  color: #1d3557;
+}
+.night .full {
+  color: #000;
+}
+.night .tools button:last-child {
+  color: #ff9fb1;
+}
+.night label:has(input:checked) {
+  color: #87e9b1;
+}
+.night .tabs button.active,
+.night .primary {
+  border-color: #7599bb;
+}
+@media (hover: hover) {
+  .night button:enabled:hover,
+  .night a:hover {
+    background: #ffe7ab;
+    color: #1d3557;
+  }
+}
+.night #snow {
+  opacity: 0.26;
+}
+.night .forecast label {
+  color: #edf5ff;
+}
+.night .tabs button:not(.active) {
+  background: #233956;
+  color: #edf5ff;
+}
+.night .bar #mode button {
+  color: #334a69;
+}
+.night .intro span {
+  background: #edf5ff;
+}
+.night .tools button {
+  color: #c5e6ff;
+}
+@media (max-width: 360px) {
+  #page > .row:first-child .primary {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .vignette {
+    width: 54px;
+  }
+  #page > .row:first-child h2:has(.vignette) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 740px) {
+  #thread {
+    height: clamp(185px, calc(100dvh - 525px), 480px);
+  }
+  #page:has(.chat) > .row {
+    margin: 6px 0;
+  }
+  .forecast {
+    margin-block: 10px;
   }
 }

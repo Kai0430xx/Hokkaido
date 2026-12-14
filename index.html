@@ -13,8 +13,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;600;800&display=swap"
     />
-    <link rel="stylesheet" href="style.css?v=4" />
-    <script defer src="app.js?v=4"></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script defer src="app.js?v=5"></script>
   </head>
   <body>
     <div id="snow" aria-hidden="true"></div>
@@ -26,6 +26,17 @@
     </header>
     <main>
       <section id="hero"></section>
+      <div class="forecast">
+        <select aria-label="天氣地點" id="city"></select>
+        <div>
+          <span id="conditions" role="status"></span>
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener"
+            >Open-Meteo</a
+          >
+        </div>
+        <button id="refresh" aria-label="更新天氣">↻</button>
+        <label>日夜<select id="theme" aria-label="日夜模式"></select></label>
+      </div>
       <section id="page"></section>
     </main>
     <nav aria-label="功能分頁"></nav>
