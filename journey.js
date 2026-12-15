@@ -56,8 +56,18 @@ function dayArt(d) {
  <rect x="836" y="60" width="29" height="45" fill="#264462" stroke="#ffce70"/>
  </g><g class="charm"><path d="M910 103V143" stroke="#ffe0a1" stroke-width="5"/><path stroke="#9f3449" stroke-width="3" fill="#ff899a" d="M884 151L897 139H924L937 151V211H884Z"/><text x="910" y="192" font-size="37" fill="#fff" text-anchor="middle">福</text></g>`;
     case 5:
-      return `${repeatSVG(6, (i) => `<g transform="translate(${725 + (i % 3) * 74} ${i < 3 ? 49 : 123})"><g class="farewell" style="animation-delay:-${i * 0.24}s"><rect x="15" y="55" width="54" height="46" rx="22" fill="${colors[i]}" stroke="#243953" stroke-width="3"/>${animal(i).replace('class="pet"', 'width="84" height="84"')}<path class="bye" d="M64 79Q84 35 87 65L73 85" fill="${colors[i]}" stroke="#243953" stroke-width="3"/></g></g>`)}
- <g stroke="#243953" stroke-width="4"><path d="M727 195V166H748V195" fill="none"/><rect x="707" y="182" width="62" height="51" fill="#ffbe56" rx="8"/><path d="M720 182V232M756 182V232M720 233V240M756 233V240"/></g>`;
+      return `<g class="homeward">
+ <path d="M715 78Q798 13 879 51" stroke="white" stroke-width="4" stroke-dasharray="7 8" fill="none"/>
+ <path transform="translate(885 33) rotate(111) scale(2.1)" d="${stampIcons[0]}" fill="#fff" stroke="#284968" stroke-width="1.3" stroke-linejoin="round"/></g>
+ <ellipse cx="842" cy="219" rx="127" ry="14" fill="#cde6f6"/>
+ <use href="#fir" transform="translate(920 207) scale(1.3)"/>
+ <use href="#house" transform="translate(753 215) scale(1.06)"/>
+ <path d="M839 127V98H854V140" fill="#b85c4a" stroke="#49667b" stroke-width="3"/>
+ <rect x="834" y="93" width="25" height="10" rx="5" fill="white"/>
+ ${repeatSVG(3, i => `<circle class="woodsmoke" cx="846" cy="92" r="7" fill="white" style="animation-delay:-${i}s"/>`)}
+ <use href="#fir" transform="translate(748 224) scale(.86)"/>
+ <use href="#fir" transform="translate(945 227) scale(.7)"/>
+ <path d="M737 232Q796 210 842 224T947 229" fill="white"/>`;
   }
 }
 function drawDay() {
@@ -69,19 +79,6 @@ function drawDay() {
     "DAY 0" + (day + 1) + " ・ " + dayTitles[day];
 }
 
-// Taipei departure date, calculated by calendar day rather than a guessed flight time.
-function countdown(now = Date.now()) {
-  const n =
-    Math.floor((now + 8 * 3600000) / 86400000) -
-    Date.UTC(2027, 0, 10) / 86400000;
-  return n < 0
-    ? `出發倒數 <b>${-n}</b> 天`
-    : n === 0
-      ? "今天出發！"
-      : n < 6
-        ? "旅行第 " + (n + 1) + " 天"
-        : "旅程紀念";
-}
 function progress(name) {
   const all = data.itinerary.flatMap((d) => d.items);
   return (
@@ -89,15 +86,6 @@ function progress(name) {
     " / " +
     all.length
   );
-}
-function ticket() {
-  const i = names.indexOf(me);
-  $("#boarding").innerHTML = `<div class="flight-info">
- <div class="airline">✦ SNOW AIR　·　10 JAN 2027</div>
- <div class="route">TPE <span>┄ ✈ ┄</span> CTS</div>
- <div class="seat">${i >= 0 ? animal(i) : ""}${me || "旅伴"}　紀念座號 0${i + 1}</div></div>
- <div class="stub"><div id="countdown">${countdown()}</div><div class="barcode"></div>
- ${button("passport", "集章護照 " + progress(me))}</div>`;
 }
 const sealColors = [
   "#c63f42",
@@ -116,7 +104,7 @@ function seal(d, n, when) {
 }
 function checkButton(id, i) {
   const when = data.visits?.[me]?.[id];
-  return `<button class="checkin${when ? " inked" : ""}" data-act="checkin" data-id="${esc(id)}" aria-label="${when ? "取消打卡" : "打卡"}" aria-pressed="${!!when}">${when ? seal(day, i, when) : "＋ 打卡"}</button>`;
+  return `<button class="checkin${when ? " inked" : ""}" data-act="checkin" data-id="${esc(id)}" aria-label="${when ? "取消打卡" : "打卡"}" aria-pressed="${!!when}">${when ? seal(day, i, when) : "打卡"}</button>`;
 }
 async function checkIn(id, btn) {
   const name = me,

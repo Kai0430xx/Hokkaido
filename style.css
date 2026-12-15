@@ -1670,6 +1670,7 @@ article.stop,
 }
 .perspective {
   perspective: 1100px;
+  container-type: inline-size;
 }
 .stop button.print,
 .night .stop button.print:hover {
@@ -1765,11 +1766,6 @@ article.stop,
   align-items: center;
   gap: 6px;
   padding: 10px 4px 3px;
-}
-.caption span {
-  color: #42668d;
-  font-size: 13px;
-  flex: none;
 }
 .side strong {
   font-size: 20px;
@@ -1884,12 +1880,20 @@ article.stop,
   transform-origin: 910px 103px;
   animation: sway 2.8s ease-in-out infinite alternate;
 }
-#hero .farewell {
-  animation: party 2.2s ease-in-out infinite;
+#hero .homeward {
+  animation: glideHome 6s ease-in-out infinite alternate;
 }
-#hero .bye {
-  transform-origin: 68px 80px;
-  animation: sendoff 0.7s ease-in-out infinite alternate;
+@keyframes glideHome {
+  from { transform: translate(-44px,-12px); }
+  to { transform: translate(25px,14px); }
+}
+#hero .woodsmoke {
+  animation: chimney 3s ease-out infinite;
+  transform-origin: 846px 92px;
+}
+@keyframes chimney {
+  from { transform: scale(.5); }
+  to { transform: translate(-35px,-55px) scale(2); opacity: 0; }
 }
 @keyframes takeoff {
   from {
@@ -1934,142 +1938,6 @@ article.stop,
     transform: rotate(13deg);
   }
 }
-@keyframes party {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-@keyframes sendoff {
-  to {
-    transform: rotate(38deg);
-  }
-}
-
-#boarding:not([hidden]) {
-  display: flex;
-  max-width: 710px;
-  margin: auto;
-  position: relative;
-  background: #fffcf4;
-  color: #1d3557;
-  border: 1.5px solid #234260;
-  border-radius: 14px;
-  box-shadow: 0 4px #2238581c;
-}
-.flight-info,
-.stub {
-  padding: 12px 16px;
-  display: grid;
-  align-content: center;
-  gap: 4px;
-}
-.flight-info {
-  flex: 1;
-  background: linear-gradient(105deg, #cae8ff, #e9f6ff);
-  border-radius: 13px 0 0 13px;
-}
-.stub {
-  position: relative;
-  text-align: center;
-  width: 41%;
-  border-left: 2px dashed #7995ad;
-  gap: 7px;
-}
-.stub:before,
-.stub:after {
-  content: "";
-  position: absolute;
-  background: var(--paper);
-  width: 16px;
-  height: 8px;
-  border: 1px solid #234260;
-  left: -10px;
-}
-.stub:before {
-  top: -2px;
-  border-top: none;
-  border-radius: 0 0 12px 12px;
-}
-.stub:after {
-  bottom: -2px;
-  border-bottom: none;
-  border-radius: 12px 12px 0 0;
-}
-.airline {
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  font-weight: 800;
-}
-.route {
-  font-size: clamp(21px, 5vw, 34px);
-  font-weight: 900;
-  line-height: 1.2;
-}
-.route span {
-  color: #3c749e;
-  font-size: 0.75em;
-}
-.seat {
-  font-size: 14px;
-  font-weight: bold;
-}
-.barcode {
-  height: 16px;
-  background: repeating-linear-gradient(
-    90deg,
-    #1d3557 0 1px,
-    transparent 1px 4px,
-    #1d3557 4px 7px,
-    transparent 7px 9px,
-    #1d3557 9px 10px,
-    transparent 10px 13px,
-    #1d3557 13px 15px,
-    transparent 15px 17px
-  );
-}
-#countdown {
-  font-size: 14px;
-  font-weight: 700;
-}
-#countdown b {
-  font-size: 22px;
-  color: #b23a4e;
-}
-.stub button,
-.night .stub button {
-  background: #ffd16c;
-  color: #233951;
-  border: 1px solid;
-  border-radius: 8px;
-  font-size: 14px;
-}
-@media (max-width: 490px) {
-  .flight-info,
-  .stub {
-    padding: 9px 7px;
-  }
-  .airline {
-    font-size: 10px;
-    letter-spacing: 0.1px;
-  }
-  .stub button,
-  .seat,
-  #countdown {
-    font-size: 12px;
-  }
-  .stub button {
-    padding: 2px;
-  }
-  .seat .pet {
-    width: 26px;
-  }
-  .barcode {
-    height: 11px;
-  }
-  .stub {
-    width: 42%;
-  }
-}
 .perspective {
   position: relative;
 }
@@ -2079,16 +1947,31 @@ article.stop,
 .stop .checkin,
 .night .stop .checkin {
   position: absolute;
-  right: 19px;
-  top: 19px;
-  min-width: 78px;
+  /* Align the tap target with the caption below the 1.78:1 photo. */
+  top: calc((100cqw - 24px) / 1.78 + 15px);
+  right: 10px;
+  padding: 0;
+  min-width: 52px;
   min-height: 44px;
-  background: #ffda76;
-  color: #19314a;
-  border: 2px solid #fff;
-  border-radius: 24px;
-  box-shadow: 0 2px 6px #102c4d44;
-  font-size: 15px;
+  background: transparent;
+  color: #42668d;
+  border: none;
+  box-shadow: none;
+  font-size: 13px;
+}
+.perspective:has(.checkin:not(.inked)) .caption {
+  padding-right: 54px;
+}
+.tabs + .row .album-link {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 4px 8px;
+}
+@media (max-width: 410px) {
+  .tabs + .row { gap: 4px; }
+  .tabs + .row h2 { font-size: 17px; }
+  .tabs + .row h2 .icon { display: none; }
+  .tabs + .row button.primary { padding: 4px 8px; font-size: 14px; }
 }
 .stop .checkin.inked,
 .night .stop .checkin.inked {

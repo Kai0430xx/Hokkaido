@@ -146,7 +146,7 @@ const roomKey = (key) => (roomId ? key + ":" + roomId : key);
 const localChatKey = roomKey("localChat");
 function inviteUrl(id) {
   const url = new URL(location.href);
-  url.search = "?v=11";
+  url.search = "?v=12";
   url.hash = "room=" + id;
   return url.href;
 }
@@ -193,7 +193,7 @@ async function showInvite() {
   };
   const rules = $("#rulesCopy");
   try {
-    const res = await fetch("firestore.rules?v=11");
+    const res = await fetch("firestore.rules?v=12");
     const template = await res.text();
     if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
     const content = template.replaceAll("ROOM_ID_HERE", id);
@@ -554,7 +554,7 @@ function postcard({ id, title, time, note, author, photo, description }, i) {
   return `<div class="perspective"><button class="print" data-act="flip" data-id="${esc(id)}" aria-pressed="${back}">
  <span class="side front" aria-hidden="${back}">
  <span class="shot">${image}<span class="stamp">${String(i + 1).padStart(2, "0")}${time ? " ・ " + esc(time) : ""}</span></span>
- <span class="caption"><strong>${esc(title)}</strong><span>翻面 ↻</span></span>
+ <span class="caption"><strong>${esc(title)}</strong></span>
  ${note ? "<mark>" + esc(note) + "</mark>" : ""}</span>
  <span class="side reverse" aria-hidden="${!back}"><small>DAY 0${day + 1}　/　旅途筆記</small>
  <strong>${esc(title)}</strong>
@@ -566,7 +566,7 @@ function postcard({ id, title, time, note, author, photo, description }, i) {
 
 function schedule() {
   return `<div class="tabs">${days.map((_, i) => button("day", `Day ${i + 1}<span>${date(i)}</span>`, i, day === i ? "active" : "")).join("")}</div>
- ${title("cal", "第" + "一二三四五六"[day] + "天行程", button("add", "＋ 新增行程", "", "primary"))}
+ ${title("cal", "第" + "一二三四五六"[day] + "天行程", button("passport", "集章護照", "", "album-link") + button("add", "＋ 新增", "", "primary"))}
  <div class="timeline">${
    data.itinerary[day].items
      .map((item, i, a) => {
@@ -1287,7 +1287,6 @@ function render() {
   updateUnread();
   if (tab === 0) {
     drawDay();
-    ticket();
     const tabs = $(".tabs"),
       active = $(".active");
     tabs.scrollLeft =
@@ -1320,7 +1319,6 @@ function switchTab(i) {
     )
     .join("");
   $("#hero").hidden = tab !== 0;
-  $("#boarding").hidden = tab !== 0;
   $(".forecast").hidden = tab !== 0;
   render();
   window.scrollTo(0, 0);
@@ -1562,10 +1560,6 @@ write(roomKey("snow27"), data);
 local();
 member();
 initTools();
-setInterval(() => {
-  const node = $("#countdown");
-  if (node) node.innerHTML = countdown();
-}, 30000);
 switchTab(0);
 if (!me) identity();
 connect();
