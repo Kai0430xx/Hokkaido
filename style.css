@@ -1863,3 +1863,312 @@ article.stop,
   grid-area: 1/1;
   height: auto;
 }
+
+/* Six animated winter postcards */
+#hero:not([data-day="1"]) .welcome-pair {
+  display: none;
+}
+#hero .flight {
+  animation: takeoff 7s ease-in-out infinite alternate;
+}
+#hero .spark-water {
+  animation: glimmer 3s ease-in-out infinite alternate;
+}
+#hero .mist {
+  animation: rise 4s linear infinite;
+}
+#hero .rail {
+  animation: train 12s ease-in-out infinite alternate;
+}
+#hero .charm {
+  transform-origin: 910px 103px;
+  animation: sway 2.8s ease-in-out infinite alternate;
+}
+#hero .farewell {
+  animation: party 2.2s ease-in-out infinite;
+}
+#hero .bye {
+  transform-origin: 68px 80px;
+  animation: sendoff 0.7s ease-in-out infinite alternate;
+}
+@keyframes takeoff {
+  from {
+    transform: translate(-55px, 21px);
+  }
+  to {
+    transform: translate(23px, -15px);
+  }
+}
+@keyframes glimmer {
+  to {
+    transform: translateX(22px);
+    opacity: 0.3;
+  }
+}
+@keyframes rise {
+  0% {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(10px, -52px);
+    opacity: 0;
+  }
+}
+@keyframes train {
+  from {
+    transform: translateX(-152px);
+  }
+  to {
+    transform: translateX(124px);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-13deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+@keyframes party {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes sendoff {
+  to {
+    transform: rotate(38deg);
+  }
+}
+
+#boarding:not([hidden]) {
+  display: flex;
+  max-width: 710px;
+  margin: auto;
+  position: relative;
+  background: #fffcf4;
+  color: #1d3557;
+  border: 1.5px solid #234260;
+  border-radius: 14px;
+  box-shadow: 0 4px #2238581c;
+}
+.flight-info,
+.stub {
+  padding: 12px 16px;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+.flight-info {
+  flex: 1;
+  background: linear-gradient(105deg, #cae8ff, #e9f6ff);
+  border-radius: 13px 0 0 13px;
+}
+.stub {
+  position: relative;
+  text-align: center;
+  width: 41%;
+  border-left: 2px dashed #7995ad;
+  gap: 7px;
+}
+.stub:before,
+.stub:after {
+  content: "";
+  position: absolute;
+  background: var(--paper);
+  width: 16px;
+  height: 8px;
+  border: 1px solid #234260;
+  left: -10px;
+}
+.stub:before {
+  top: -2px;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+}
+.stub:after {
+  bottom: -2px;
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+}
+.airline {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+}
+.route {
+  font-size: clamp(21px, 5vw, 34px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.route span {
+  color: #3c749e;
+  font-size: 0.75em;
+}
+.seat {
+  font-size: 14px;
+  font-weight: bold;
+}
+.barcode {
+  height: 16px;
+  background: repeating-linear-gradient(
+    90deg,
+    #1d3557 0 1px,
+    transparent 1px 4px,
+    #1d3557 4px 7px,
+    transparent 7px 9px,
+    #1d3557 9px 10px,
+    transparent 10px 13px,
+    #1d3557 13px 15px,
+    transparent 15px 17px
+  );
+}
+#countdown {
+  font-size: 14px;
+  font-weight: 700;
+}
+#countdown b {
+  font-size: 22px;
+  color: #b23a4e;
+}
+.stub button,
+.night .stub button {
+  background: #ffd16c;
+  color: #233951;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+}
+@media (max-width: 490px) {
+  .flight-info,
+  .stub {
+    padding: 9px 7px;
+  }
+  .airline {
+    font-size: 10px;
+    letter-spacing: 0.1px;
+  }
+  .stub button,
+  .seat,
+  #countdown {
+    font-size: 12px;
+  }
+  .stub button {
+    padding: 2px;
+  }
+  .seat .pet {
+    width: 26px;
+  }
+  .barcode {
+    height: 11px;
+  }
+  .stub {
+    width: 42%;
+  }
+}
+.perspective {
+  position: relative;
+}
+.print[aria-pressed="true"] + .checkin {
+  display: none;
+}
+.stop .checkin,
+.night .stop .checkin {
+  position: absolute;
+  right: 19px;
+  top: 19px;
+  min-width: 78px;
+  min-height: 44px;
+  background: #ffda76;
+  color: #19314a;
+  border: 2px solid #fff;
+  border-radius: 24px;
+  box-shadow: 0 2px 6px #102c4d44;
+  font-size: 15px;
+}
+.stop .checkin.inked,
+.night .stop .checkin.inked {
+  width: clamp(98px, 34%, 155px);
+  min-height: 0;
+  right: 9px;
+  top: 8px;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff9eace;
+  border: none;
+  transform: rotate(13deg);
+}
+.seal {
+  width: 100%;
+  display: block;
+  opacity: 0.94;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .just-stamped .seal {
+    animation: pressInk 0.46s ease-out;
+  }
+  @keyframes pressInk {
+    0% {
+      transform: scale(1.55) rotate(-22deg);
+      opacity: 0;
+    }
+    54% {
+      transform: scale(0.85);
+    }
+    78% {
+      transform: scale(1.06);
+    }
+  }
+}
+.passport {
+  width: min(94%, 600px);
+  padding: 21px 15px;
+}
+.passport h2 {
+  margin: 6px 0 16px;
+}
+.travelers,
+.album {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 9px 0 18px;
+}
+.travelers button,
+.album button {
+  flex-direction: column;
+  font-size: 13px;
+  padding: 6px 3px;
+  border: 1px dashed #93a7bb;
+  min-width: 0;
+  gap: 3px;
+}
+.travelers .selected,
+.night .travelers .selected {
+  background: #cfeaff;
+  color: #1d3557;
+  border: 1px solid;
+}
+.album button {
+  justify-content: flex-start;
+  background: #fffcf3;
+  color: #233951;
+  overflow-wrap: anywhere;
+}
+.album .seal,
+.emptySeal {
+  width: min(100%, 102px);
+  aspect-ratio: 1;
+}
+.emptySeal {
+  border-radius: 50%;
+  border: 2px dashed #c1cbd2;
+  display: grid;
+  place-items: center;
+  color: #65788a;
+}

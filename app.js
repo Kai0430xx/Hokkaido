@@ -70,7 +70,7 @@ function landscape() {
  <use href="#fir" transform="translate(1050 198) scale(1.6)"/><use href="#fir" transform="translate(992 204)"/>
  <path fill="#fff" d="M0 176Q260 215 520 191T913 197Q1023 214 1100 170V260H0Z"/>
  <path d="M0 238Q260 273 602 218T1100 232" fill="none" stroke="#e3f3ff" stroke-width="20"/>
- <ellipse fill="#c6e5f6" cx="859" cy="231" rx="125" ry="11"/>
+ <g class="day-art"></g><g class="welcome-pair"><ellipse fill="#c6e5f6" cx="859" cy="231" rx="125" ry="11"/>
  <g stroke="#243953" stroke-width="4" fill="#fffefa"><ellipse cx="875" cy="187" rx="50" ry="47"/><ellipse cx="847" cy="222" rx="20" ry="14"/><ellipse cx="903" cy="222" rx="20" ry="14"/><path fill="#ff7773" d="M837 148Q883 158 916 146Q933 170 886 172L904 207L879 212L866 172Q824 171 837 148Z"/></g>
  <g class="paw" fill="#fffefa">
  <path stroke="#243953" stroke-width="4" d="M909 172Q920 166 926 144C932 121 963 131 956 155Q948 187 919 193"/>
@@ -81,7 +81,7 @@ function landscape() {
  <g class="penguin"><ellipse cx="775" cy="200" rx="30" ry="34" fill="#344f69"/><ellipse cx="775" cy="206" rx="21" ry="24" fill="white"/>
  <g transform="translate(728 113) scale(1.46)">${animal(2).replace('class="pet"', 'width="64" height="64"')}</g>
  <path stroke="#ffb703" stroke-width="9" stroke-linecap="round" d="M755 192Q775 199 795 192M756 232H766M784 232H794"/></g>
- <g class="flurries">${Array.from({ length: 85 }, (_, i) => `<circle fill="white" cx="${(i * 137) % 1100}" cy="${(i * i * 29) % 185}" r="${1 + (i % 3)}"/>`).join("")}</g></svg>`;
+ </g><g class="flurries">${Array.from({ length: 85 }, (_, i) => `<circle fill="white" cx="${(i * 137) % 1100}" cy="${(i * i * 29) % 185}" r="${1 + (i % 3)}"/>`).join("")}</g></svg>`;
 }
 const days = [
   "桃園機場出發|探索雪白的世界",
@@ -146,7 +146,7 @@ const roomKey = (key) => (roomId ? key + ":" + roomId : key);
 const localChatKey = roomKey("localChat");
 function inviteUrl(id) {
   const url = new URL(location.href);
-  url.search = "?v=10";
+  url.search = "?v=11";
   url.hash = "room=" + id;
   return url.href;
 }
@@ -193,7 +193,7 @@ async function showInvite() {
   };
   const rules = $("#rulesCopy");
   try {
-    const res = await fetch("firestore.rules?v=10");
+    const res = await fetch("firestore.rules?v=11");
     const template = await res.text();
     if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
     const content = template.replaceAll("ROOM_ID_HERE", id);
@@ -561,7 +561,7 @@ function postcard({ id, title, time, note, author, photo, description }, i) {
  <span>${esc(description || story || note || "點下方鉛筆，寫下這一站的介紹吧。")}</span>
  ${!description && tip ? `<span class="hint">✦ ${esc(tip)}</span>` : ""}
  <small>${author ? esc(author) + " 編輯　" : ""}↻ 看照片</small></span>
- </button></div>`;
+ </button>${checkButton(id, i)}</div>`;
 }
 
 function schedule() {
@@ -1286,6 +1286,8 @@ function render() {
   if (tab === 5) mountChat();
   updateUnread();
   if (tab === 0) {
+    drawDay();
+    ticket();
     const tabs = $(".tabs"),
       active = $(".active");
     tabs.scrollLeft =
@@ -1318,6 +1320,7 @@ function switchTab(i) {
     )
     .join("");
   $("#hero").hidden = tab !== 0;
+  $("#boarding").hidden = tab !== 0;
   $(".forecast").hidden = tab !== 0;
   render();
   window.scrollTo(0, 0);
@@ -1351,6 +1354,29 @@ document.onclick = async (e) => {
     case "tab":
       if (!spinning) switchTab(+id);
       break;
+    case "checkin":
+      checkIn(id, btn);
+      break;
+    case "passport":
+      passport(me);
+      break;
+    case "viewStamps":
+      passport(id);
+      break;
+    case "visitStop": {
+      const d = data.itinerary.findIndex((group) =>
+        group.items.some((x) => x.id === id),
+      );
+      if (d < 0) return toast("行程已變更");
+      modal.close();
+      day = d;
+      flippedStops.delete(id);
+      render();
+      Array.from(document.querySelectorAll(".print"))
+        .find((el) => el.dataset.id === id)
+        ?.scrollIntoView({ block: "center" });
+      break;
+    }
     case "flip": {
       const reverse = !flippedStops.has(id);
       if (reverse) flippedStops.add(id);
@@ -1393,14 +1419,20 @@ document.onclick = async (e) => {
     case "del":
     case "up":
     case "down":
-      if (act === "del" && !confirm("確定刪除這個行程？")) return;
+      if (
+        act === "del" &&
+        !confirm("確定刪除這個行程及所有旅伴在這一站的郵戳？")
+      )
+        return;
       change((v) => {
         const a = v.itinerary[d].items,
           i = a.findIndex((x) => x.id === id),
           j = i + (act === "up" ? -1 : 1);
         if (i < 0) return;
-        if (act === "del") a.splice(i, 1);
-        else if (a[j]) [a[i], a[j]] = [a[j], a[i]];
+        if (act === "del") {
+          a.splice(i, 1);
+          for (const n of names) if (v.visits?.[n]) delete v.visits[n][id];
+        } else if (a[j]) [a[i], a[j]] = [a[j], a[i]];
       });
       break;
     case "spin":
@@ -1530,6 +1562,10 @@ write(roomKey("snow27"), data);
 local();
 member();
 initTools();
+setInterval(() => {
+  const node = $("#countdown");
+  if (node) node.innerHTML = countdown();
+}, 30000);
 switchTab(0);
 if (!me) identity();
 connect();
