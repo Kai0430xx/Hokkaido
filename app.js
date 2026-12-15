@@ -146,7 +146,7 @@ const roomKey = (key) => (roomId ? key + ":" + roomId : key);
 const localChatKey = roomKey("localChat");
 function inviteUrl(id) {
   const url = new URL(location.href);
-  url.search = "?v=9";
+  url.search = "?v=10";
   url.hash = "room=" + id;
   return url.href;
 }
@@ -193,7 +193,7 @@ async function showInvite() {
   };
   const rules = $("#rulesCopy");
   try {
-    const res = await fetch("firestore.rules?v=9");
+    const res = await fetch("firestore.rules?v=10");
     const template = await res.text();
     if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
     const content = template.replaceAll("ROOM_ID_HERE", id);
@@ -1318,6 +1318,7 @@ function switchTab(i) {
     )
     .join("");
   $("#hero").hidden = tab !== 0;
+  $(".forecast").hidden = tab !== 0;
   render();
   window.scrollTo(0, 0);
 }
@@ -1359,10 +1360,13 @@ document.onclick = async (e) => {
       btn.querySelector(".reverse").setAttribute("aria-hidden", !reverse);
       break;
     }
-    case "day":
+    case "day": {
+      const scrolled = page.getBoundingClientRect().top < 0;
       day = +id;
       render();
+      if (scrolled) page.scrollIntoView({ block: "start" });
       break;
+    }
     case "deleteWish":
       if (confirm("確定刪除這個願望和照片？"))
         change((v) => (v.wishlist = v.wishlist.filter((x) => x.id !== id)));

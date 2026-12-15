@@ -258,12 +258,21 @@ main > .row,
 .row h2 .icon {
   color: #356b95;
 }
+.forecast[hidden] {
+  display: none;
+}
+#page:has(.tabs) {
+  min-height: calc(100svh - 100px);
+}
 .tabs {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
   display: flex;
   overflow: auto;
   gap: 9px;
-  padding: 2px 1px 6px;
+  padding: 8px 1px 10px;
   scrollbar-width: none;
 }
 .tabs button {
