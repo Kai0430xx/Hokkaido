@@ -167,7 +167,7 @@ main {
 }
 #hero:after,
 .picker:after,
-.stop:first-child:after {
+.stop:after {
   content: "";
   position: absolute;
   top: -10px;
@@ -290,18 +290,6 @@ main > .row,
   padding-inline: 15px;
   white-space: nowrap;
 }
-.timeline {
-  padding-left: 30px;
-  position: relative;
-}
-.timeline:before {
-  content: "";
-  position: absolute;
-  top: 29px;
-  left: 12px;
-  bottom: 30px;
-  border-left: 2px dashed #8cb7d9;
-}
 article,
 .phrase {
   border: 1.5px solid #a5bfd2;
@@ -310,36 +298,6 @@ article,
   padding: 18px;
   box-shadow: var(--shadow);
   min-width: 0;
-}
-.stop {
-  position: relative;
-  margin-bottom: 18px;
-  padding: 16px;
-  border-color: var(--ink);
-}
-.stop:first-child:after {
-  background: repeating-linear-gradient(
-    45deg,
-    #ffb9c8bf 0 6px,
-    #ffd0dbaa 6px 12px
-  );
-  width: 69px;
-  height: 18px;
-  left: auto;
-  right: 9%;
-  transform: rotate(6deg);
-}
-.number {
-  position: absolute;
-  left: -34px;
-  top: 22px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px solid;
-  background: var(--blue);
 }
 mark {
   display: inline-block;
@@ -722,38 +680,6 @@ pre {
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .timeline {
-    padding-left: 52px;
-  }
-  .timeline:before {
-    left: 20px;
-  }
-  .number {
-    width: 38px;
-    height: 38px;
-    left: -51px;
-    top: 30px;
-  }
-  .stop {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 20px 24px;
-  }
-  .tools {
-    margin: 0;
-    border: 0;
-    padding: 0;
-    gap: 6px;
-    flex: none;
-  }
-  .tools button {
-    width: 44px;
-  }
-  .tools a {
-    margin-right: 8px;
   }
   nav button {
     font-size: 15px;
@@ -1689,4 +1615,242 @@ dialog #rulesCopy {
 }
 dialog p a {
   text-decoration: underline;
+}
+
+/* The controls stay still while the instant print turns over. */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 32px 22px;
+  padding: 9px 1px;
+}
+article.stop,
+.night article.stop {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  max-width: 490px;
+  justify-self: center;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.stop:after {
+  left: 50%;
+  margin-left: -44px;
+  pointer-events: none;
+  transform: rotate(-4deg);
+  top: -8px;
+}
+.stop:nth-child(3n + 2):after {
+  transform: rotate(4deg);
+  background: repeating-linear-gradient(
+    45deg,
+    #ffa9becc 0 6px,
+    #ffd3dfcc 6px 12px
+  );
+}
+.stop:nth-child(3n):after {
+  background: repeating-linear-gradient(
+    45deg,
+    #8ecaf5ce 0 6px,
+    #c3e4ffce 6px 12px
+  );
+}
+.perspective {
+  perspective: 1100px;
+}
+.stop button.print,
+.night .stop button.print:hover {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: #1d3557;
+  text-align: left;
+  transform-style: preserve-3d;
+  transform: rotateY(0);
+  transition: transform 0.58s cubic-bezier(0.3, 0.05, 0.16, 1);
+  border-radius: 6px;
+}
+.stop button.print[aria-pressed="true"],
+.night .stop button.print[aria-pressed="true"]:hover {
+  transform: rotateY(180deg);
+}
+.side {
+  display: block;
+  width: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: #fffefa;
+  border: 1px solid #d7d4c9;
+  border-radius: 6px;
+  box-shadow:
+    0 6px 12px #112d4921,
+    0 2px 2px #112d491e;
+  padding: 11px 11px 16px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.front {
+  transform: rotateY(0);
+}
+.shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.78;
+  overflow: hidden;
+  background: #d8edfb;
+  border-radius: 2px;
+}
+.shot img,
+.tile,
+.blank {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.tile {
+  background: url(hokkaido.png) no-repeat;
+  background-size: 300% 700%;
+  transform: scale(1.038);
+}
+.blank {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  background: linear-gradient(#b7def7, #e5f6ff);
+}
+.blank svg {
+  width: 54px;
+  height: 54px;
+}
+.stamp,
+.credit {
+  position: absolute;
+  background: #112942b5;
+  color: white;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+.stamp {
+  top: 9px;
+  left: 9px;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+.credit {
+  bottom: 6px;
+  right: 6px;
+  font-weight: 500;
+}
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px 3px;
+}
+.caption span {
+  color: #42668d;
+  font-size: 13px;
+  flex: none;
+}
+.side strong {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+.front mark {
+  margin: 3px 4px 0;
+  font-weight: 500;
+}
+.reverse {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 21px 18px 13px;
+  background: repeating-linear-gradient(#fffdf5 0 25px, #dbeaf3 25px 26px);
+  font-weight: 500;
+  line-height: 26px;
+}
+.reverse > span:first-of-type {
+  white-space: pre-wrap;
+}
+.reverse small,
+.night .stop .print .reverse small {
+  color: #38648b;
+  letter-spacing: 1px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.reverse small:last-child {
+  text-align: right;
+  margin-top: auto;
+}
+.hint {
+  color: #975521;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.stop .tools {
+  border: 0;
+  padding: 0 4px;
+  margin-top: 7px;
+  gap: 0;
+}
+.stop .tools button {
+  width: 44px;
+  min-width: 40px;
+}
+#editor textarea {
+  border: 1.5px solid #98b5ce;
+  border-radius: 10px;
+  padding: 8px;
+  width: 100%;
+  font: inherit;
+  color: #1d3557;
+  resize: vertical;
+}
+@media (max-width: 365px) {
+  .reverse {
+    font-size: 14px;
+    line-height: 1.5;
+    gap: 5px;
+    padding: 18px 13px 10px;
+  }
+  .reverse .hint {
+    font-size: 13px;
+  }
+  .side strong {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stop button.print {
+    transition: none;
+  }
+}
+
+/* Let long personal notes expand only when the back is open. */
+.stop button.print[aria-pressed="true"],
+.night .stop button.print[aria-pressed="true"]:hover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.print[aria-pressed="true"] .side {
+  position: relative;
+  grid-area: 1/1;
+  height: auto;
 }

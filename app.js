@@ -146,7 +146,7 @@ const roomKey = (key) => (roomId ? key + ":" + roomId : key);
 const localChatKey = roomKey("localChat");
 function inviteUrl(id) {
   const url = new URL(location.href);
-  url.search = "?v=8";
+  url.search = "?v=9";
   url.hash = "room=" + id;
   return url.href;
 }
@@ -193,7 +193,7 @@ async function showInvite() {
   };
   const rules = $("#rulesCopy");
   try {
-    const res = await fetch("firestore.rules?v=8");
+    const res = await fetch("firestore.rules?v=9");
     const template = await res.text();
     if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
     const content = template.replaceAll("ROOM_ID_HERE", id);
@@ -361,18 +361,220 @@ const title = (key, label, extra = "") =>
 const date = (d) => `1/${10 + d}（${"日一二三四五"[d]}）`;
 const dayNames = days.map((_, i) => "Day " + (i + 1) + " ・ " + date(i));
 // Itinerary and shared forms
+// Each number selects a tile from the 3 × 7 winter travel photo sheet.
+const stops = new Map([
+  [
+    "桃園機場出發",
+    [
+      0,
+      "六個人的雪國旅行，從桃園機場開始。飛機越過雲層時，試著從舷窗拍下今天的第一張照片。",
+      "登機前確認航廈和登機門，把手套、圍巾放在隨身包裡。",
+    ],
+  ],
+  [
+    "札幌市區出發",
+    [
+      1,
+      "大通公園像一條長長的綠帶，從札幌電視塔向西延伸。冬天積雪後，市中心也能看見一整片雪白。",
+      "出發前確認集合出口，雪天車程多留一點緩衝。",
+    ],
+  ],
+  [
+    "旭山動物園",
+    [
+      2,
+      "旭山動物園以展現動物的自然行為聞名。可以走進企鵝館的水下隧道，看企鵝像飛鳥一樣從頭頂掠過。",
+      "冬季企鵝散步視積雪和動物狀況安排，抵達後先看當天公告。",
+    ],
+  ],
+  [
+    "美瑛聖誕樹",
+    [
+      3,
+      "一棵形似聖誕樹的雲杉，孤零零立在起伏的農田裡。冬天的雪把田埂藏了起來，只留下樹影和丘陵的曲線。",
+      "農田是私人土地，請在允許停留的位置拍照，別走進雪地。",
+    ],
+  ],
+  [
+    "富良野精靈露台",
+    [
+      4,
+      "森林裡的木棧道串起一間間小木屋，裡頭有木作、玻璃等手工藝品。傍晚暖燈亮起時，雪地會映出淡淡的金色。",
+      "木棧道可能結冰，放慢腳步，進店前先確認能否拍照。",
+    ],
+  ],
+  [
+    "白鬚瀑布",
+    [
+      5,
+      "地下水從岩壁的縫隙間湧出，分成一縷縷白絲落入美瑛川。從藍河橋往下看，可以一起拍到冰柱和藍綠色河水。",
+      "橋上風大，拍照時握緊手機，注意腳下結冰。",
+    ],
+  ],
+  [
+    "白金青池",
+    [
+      6,
+      "水中的微粒散射光線，讓青池呈現獨特的藍色。隆冬池面常結冰覆雪，夜間燈光映在枯木和雪面上，景色又完全不同。",
+      "點燈時間依季節調整，出發前查詢美瑛町公告。",
+    ],
+  ],
+  [
+    "返回札幌市區",
+    [
+      7,
+      "夜裡的札幌，招牌的光映在積雪和路面上。回程可以從車窗留意薄野一帶的霓虹，挑一家暖呼呼的店。",
+      "下車前確認手機、相機和手套都帶齊。",
+    ],
+  ],
+  [
+    "吃宵夜",
+    [
+      8,
+      "札幌的冬夜很適合一碗熱騰騰的味噌拉麵。想換個口味，也可以找間居酒屋，六個人分著吃幾道烤物。",
+      "還沒決定？到宵夜轉盤抽一個，再確認店家的最後點餐時間。",
+    ],
+  ],
+  [
+    "登別地獄谷",
+    [
+      9,
+      "地獄谷是火山活動留下的地形，黃褐色岩壁間冒著白煙，空氣裡帶著硫磺味。這裡也是登別溫泉的重要源頭。",
+      "沿開放的觀景步道走，冬季部分路段可能封閉。",
+    ],
+  ],
+  [
+    "大湯沼",
+    [
+      10,
+      "火山活動形成的熱水沼，灰色水面升起陣陣蒸氣，冷天尤其明顯。周圍的白雪和熱氣形成強烈對比。",
+      "冬季通往大湯沼的道路與步道可能封閉，先查公告，封閉時改留在地獄谷。",
+    ],
+  ],
+  [
+    "洞爺湖溫泉街",
+    [
+      11,
+      "洞爺湖是火山活動形成的洞爺破火山口湖。沿著溫泉街的湖畔散步，能望見湖心的中島群，晴天還有機會看到羊蹄山。",
+      "午餐後挑一段平坦湖岸散步，找個能拍到中島的角度合照。",
+    ],
+  ],
+  [
+    "藻岩山夜景",
+    [
+      12,
+      "藻岩山位在札幌市區西南側。從山頂俯瞰，棋盤般的街道連成一片燈海，天色剛暗時還能看見遠山輪廓。",
+      "強風可能影響纜車運行，出發前確認營運狀態和末班時間。",
+    ],
+  ],
+  [
+    "吃早餐",
+    [
+      13,
+      "在雪地走一整天前，先用熱湯、白飯和烤魚暖暖胃。也可以試試北海道鮮奶或當地麵包。",
+      "吃完確認今天的集合時間，記得帶行動電源。",
+    ],
+  ],
+  [
+    "前往車站搭 JR",
+    [
+      14,
+      "札幌往小樽的列車沿途會經過海岸線。接近朝里時，窗外的雪地與日本海幾乎連成一片。",
+      "從札幌往小樽，面向行進方向的右邊靠海。雪天先確認列車運行狀況。",
+    ],
+  ],
+  [
+    "小樽運河",
+    [
+      15,
+      "運河邊的石造倉庫記錄了小樽港過去的繁華。黃昏煤氣燈亮起，暖色倒影和藍色雪景交織在水面上。",
+      "從淺草橋往運河方向拍，能把倉庫、河道和路燈一起收進畫面。",
+    ],
+  ],
+  [
+    "吉伊卡哇專賣店",
+    [
+      16,
+      "小樽採購時間！從吊飾、玩偶到文具，先找找有沒有北海道限定設計，再對照旅伴的許願清單。",
+      "限定品供貨依現場為準，出發前先確認分店地址與營業時間。",
+    ],
+  ],
+  [
+    "回飯店",
+    [
+      17,
+      "結束一整天的雪地散步，回房間暖暖身，把今天的戰利品和照片整理好。",
+      "擦乾鞋底、晾好手套，替手機和相機充電。",
+    ],
+  ],
+  [
+    "北海道神宮",
+    [
+      18,
+      "神宮坐落在札幌圓山的森林裡。從鳥居沿著參道走向神門，兩旁的大樹在雪後格外安靜。",
+      "冬季開門時間較晚，決定是否清晨出發前，先查當日開門時間。",
+    ],
+  ],
+  [
+    "另一家神社",
+    [
+      19,
+      "這一站留給大家一起選。可以從住宿地點或下一站附近找一座神社，看看不同的鳥居和御守。",
+      "決定後點鉛筆，換上神社名稱、照片與介紹。",
+    ],
+  ],
+  [
+    "狸小路商店街大採購",
+    [
+      20,
+      "札幌市中心的拱廊商店街，從藥妝、零食到餐廳都找得到。長長的屋頂在雪天也能遮風避雪。",
+      "集合時說清楚是幾丁目，買到伴手禮就到許願池打勾。",
+    ],
+  ],
+  [
+    "快樂回家",
+    [
+      0,
+      "北海道旅程的最後一站是新千歲機場。國內線航廈有不少甜點和伴手禮商店，時間充裕再去逛逛。",
+      "雪天交通容易延誤，先確認班機與報到時間，預留前往國際線的時間。",
+    ],
+  ],
+]);
+const flippedStops = new Set();
+function postcard({ id, title, time, note, author, photo, description }, i) {
+  const [tile, story, tip] = stops.get(title) || [];
+  const custom =
+    typeof photo === "string" && photo.startsWith("data:image/jpeg;base64,");
+  const image = custom
+    ? `<img src="${esc(photo)}" alt="">`
+    : tile !== undefined
+      ? `<span class="tile" style="background-position:${(tile % 3) * 50}% ${(Math.floor(tile / 3) * 100) / 6}%"></span><span class="credit">AI 示意圖</span>`
+      : `<span class="blank">${icon("mountain")} 編輯加入照片</span>`;
+  const back = flippedStops.has(id);
+  return `<div class="perspective"><button class="print" data-act="flip" data-id="${esc(id)}" aria-pressed="${back}">
+ <span class="side front" aria-hidden="${back}">
+ <span class="shot">${image}<span class="stamp">${String(i + 1).padStart(2, "0")}${time ? " ・ " + esc(time) : ""}</span></span>
+ <span class="caption"><strong>${esc(title)}</strong><span>翻面 ↻</span></span>
+ ${note ? "<mark>" + esc(note) + "</mark>" : ""}</span>
+ <span class="side reverse" aria-hidden="${!back}"><small>DAY 0${day + 1}　/　旅途筆記</small>
+ <strong>${esc(title)}</strong>
+ <span>${esc(description || story || note || "點下方鉛筆，寫下這一站的介紹吧。")}</span>
+ ${!description && tip ? `<span class="hint">✦ ${esc(tip)}</span>` : ""}
+ <small>${author ? esc(author) + " 編輯　" : ""}↻ 看照片</small></span>
+ </button></div>`;
+}
+
 function schedule() {
   return `<div class="tabs">${days.map((_, i) => button("day", `Day ${i + 1}<span>${date(i)}</span>`, i, day === i ? "active" : "")).join("")}</div>
  ${title("cal", "第" + "一二三四五六"[day] + "天行程", button("add", "＋ 新增行程", "", "primary"))}
  <div class="timeline">${
    data.itinerary[day].items
-     .map(
-       ({ id, title, time, note, author }, i, a) => `
- <article class="stop"><b class="number">${i + 1}</b><div class="details">${time ? "<small>" + esc(time) + "</small>" : ""}<h3>${esc(title)}</h3>
- ${note ? "<mark>" + esc(note) + "</mark>" : ""}${author ? "<p>" + esc(author) + " 編輯</p>" : ""}</div>
+     .map((item, i, a) => {
+       const { id, title } = item;
+       return `<article class="stop">${postcard(item, i)}
  <div class="tools"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title)}+北海道">${icon("pin")} 導航</a>
- ${["up", "down", "edit", "del"].map((k, j) => `<button aria-label="${["上移", "下移", "編輯", "刪除"][j]}" data-act="${k}" data-id="${esc(id)}" ${(!j && !i) || (j === 1 && i === a.length - 1) ? "disabled" : ""}>${icon(k)}</button>`).join("")}</div></article>`,
-     )
+ ${["up", "down", "edit", "del"].map((k, j) => `<button aria-label="${["上移", "下移", "編輯", "刪除"][j]}" data-act="${k}" data-id="${esc(id)}" ${(!j && !i) || (j === 1 && i === a.length - 1) ? "disabled" : ""}>${icon(k)}</button>`).join("")}</div></article>`;
+     })
      .join("") || "<p>今天還沒有行程，來安排第一站吧！</p>"
  }</div>`;
 }
@@ -407,12 +609,14 @@ const picture = (src) =>
     : "";
 function editor(type, id) {
   const gift = data.wishlist.find((x) => x.id === id) || {};
-  let photo = gift.photo || "";
+
   const d = day,
     item = data.itinerary[d].items.find((x) => x.id === id) || {},
     hotel = data.hotel;
   const wish = type === "wish",
     stay = type === "hotel";
+  let photo = (wish ? gift : item).photo || "";
+  const photoField = `<label>${wish ? "商品" : "景點"}照片（選填，自動壓縮）<input id="photo" type="file" accept="image/*"></label><div id="preview">${picture(photo)}</div><button id="clearPhoto" type="button" ${photo ? "" : "hidden"}>移除照片</button>`;
   popup(`<h2>${wish ? (id ? "編輯願望" : "新增許願") : stay ? "住宿飯店" : id ? "編輯行程" : "新增行程"}</h2>
  <form id="editor">${
    stay
@@ -424,14 +628,16 @@ function editor(type, id) {
          `<label>許願人<select name="owner">${options(names, gift.owner || me)}</select></label>` +
          field("預計購買地點 / 備註", "note", gift.note, "text", true) +
          field("數量", "qty", gift.qty || 1, "number") +
-         `<label>商品照片（選填，自動壓縮）<input id="photo" type="file" accept="image/*"></label><div id="preview">${picture(photo)}</div><button id="clearPhoto" type="button" ${photo ? "" : "hidden"}>移除照片</button>`
+         photoField
        : `<p>${dayNames[d]} ・ ${me}</p>` +
          field("地點名稱", "title", item.title) +
          field("時間（選填）", "time", item.time, "time", true) +
-         field("備註", "note", item.note, "text", true)
+         field("備註", "note", item.note, "text", true) +
+         `<label>背面介紹（留空使用預設介紹）<textarea name="description" rows="4" maxlength="500" placeholder="${esc(stops.get(item.title)?.[1] || "寫下景點特色、推薦玩法…")}">${esc(item.description)}</textarea></label>` +
+         photoField
  }
  <button class="primary">儲存</button></form>`);
-  if (wish) {
+  if (!stay) {
     const picker = $("#photo"),
       preview = $("#preview"),
       clear = $("#clearPhoto"),
@@ -466,6 +672,19 @@ function editor(type, id) {
       if (!input.value.trim()) return input.focus();
     const key = id || uid(),
       author = me;
+    if (!wish && !stay) {
+      obj.description = obj.description.trim();
+      obj.photo = photo;
+      const trial = structuredClone(data),
+        list = trial.itinerary[d].items;
+      const current = list.find((x) => x.id === id);
+      if (current) Object.assign(current, obj);
+      else list.push({ ...obj, id: key, author });
+      if (!fits(trial)) {
+        $("#preview").textContent = "手帳容量不足，請先移除照片。";
+        return;
+      }
+    }
     if (wish) {
       obj.photo = photo;
       if (
@@ -1131,6 +1350,15 @@ document.onclick = async (e) => {
     case "tab":
       if (!spinning) switchTab(+id);
       break;
+    case "flip": {
+      const reverse = !flippedStops.has(id);
+      if (reverse) flippedStops.add(id);
+      else flippedStops.delete(id);
+      btn.setAttribute("aria-pressed", reverse);
+      btn.querySelector(".front").setAttribute("aria-hidden", reverse);
+      btn.querySelector(".reverse").setAttribute("aria-hidden", !reverse);
+      break;
+    }
     case "day":
       day = +id;
       render();
