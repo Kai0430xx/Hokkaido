@@ -35,10 +35,8 @@ const diningGuide = {
   洞爺湖: [
     ["boyotei", "餐廳", "レストラン望羊蹄", "老洋食屋的漢堡排，湖畔散步前先去看候位。", "洞爺湖溫泉街", "街內"],
     ["waka", "小吃", "わかさいも本舗 洞爺湖本店", "找現炸的いもてん，薄衣裡是白豆餡與昆布絲。", "洞爺湖溫泉街", "湖畔"],
-    ["okada", "甜點", "岡田屋 洞爺湖", "白色紅豆湯以牛奶和白花豆熬成，適合雪天暖手。", "洞爺湖溫泉街", "街內"],
   ],
   小樽: [
-    ["canal", "餐廳", "小樽運河食堂", "逛完倉庫群再來挑拉麵或海鮮，先看當天開放櫃位。", "小樽運河", "淺草橋旁"],
     ["kama", "小吃", "かま栄 工場直売店", "招牌パンロール用薄麵包包住魚漿再炸，趁熱分食。", "小樽運河", "沿港往堺町方向"],
     ["letao", "甜點", "小樽洋菓子舗ルタオ 本店", "堺町通的雙層乳酪蛋糕，從童話十字路口開始逛。"],
     ["kita", "甜點", "北菓楼 小樽本館", "挑一顆夢不思議泡芙，外層酥脆、內餡滑順。"],
@@ -61,7 +59,35 @@ const diningGuide = {
 };
 
 // Google Maps snapshots keyed by stable shop ID. Only include verified branches.
-const googleStars = new Map();
+const googleStars = new Map([
+  ["garaku", 4.3], // https://wanderlog.com/place/details/121153/soup-curry-garaku-sapporo-main-restaurant
+  ["hangan", 4.6], // https://wanderlog.com/place/details/482804/rokkatei-jingu-chaya
+  ["tanuki", 3.6], // https://wanderlog.com/place/details/3605792/miyoshino-tanukikoji
+  ["daruma", 4.0], // https://wanderlog.com/place/details/378297/jingisukan-daruma-main-shop
+  ["donguri", 4.4], // https://wanderlog.com/place/details/482999/donguri-odori
+  ["santouka", 4.1], // https://wanderlog.com/place/details/1696975/ramen-santōka-asahikawa-main-shop
+  ["june", 4.1], // https://wanderlog.com/place/details/118687/tsuboya-kibana-no-mori
+  ["pond", 3.9], // https://wanderlog.com/place/details/6938515/blue-pond-cafe-and-gifts
+  ["junpei", 4.3], // https://wanderlog.com/place/details/2678650/cafe-junpei
+  ["clock", 4.4], // https://wanderlog.com/place/details/3037827/morinotokei
+  ["yuiga", 4.1], // https://wanderlog.com/place/details/24834/yuiga-doxon
+  ["delice", 4.3], // https://wanderlog.com/place/details/2518670/furano-délíce
+  ["jigoku", 3.9], // https://wanderlog.com/place/details/24622/daiou-curry-ramen-noboribetsu-onsen-shop
+  ["enma", 3.9], // https://wanderlog.com/place/details/2677761/onsen-ichiba
+  ["pudding", 4.3], // https://wanderlog.com/place/details/5844354/dosanko-pudding-soup-curry--pudding-shop
+  ["boyotei", 4.3], // https://wanderlog.com/place/details/482665/boyotei-restaurant
+  ["kama", 4.2], // https://wanderlog.com/place/details/2668778/kamaei-factory-outlet
+  ["letao", 4.3], // https://wanderlog.com/place/details/24868/letao-main-store
+  ["kita", 4.3], // https://wanderlog.com/place/details/121159/kitakaro-otaru-main-shop
+  ["takinami", 4.2], // https://wanderlog.com/place/details/2668850/takinami-donburi-restaurant--donburi-of-otaru-north
+  ["ebi", 3.9], // https://wanderlog.com/place/details/2672003/hokkaido-ramenichigen-ebisoba-new-chitose-airport-branch
+  ["caramel", 4.4], // https://wanderlog.com/place/details/3008765/glico-caramel-kitchen
+  ["lucky", 4.3], // https://wanderlog.com/place/details/442625/lucky-pierrot-bay-area-main-shop
+  ["uni", 4.3], // https://wanderlog.com/place/details/431535/uni-murakami-hakodate-main-store
+  ["snaffles", 4.2], // https://wanderlog.com/place/details/2668473/pastry-snaffles
+  ["pork", 4.1], // https://wanderlog.com/place/details/2672860/butadon-panchō
+  ["butter", 4.4], // https://wanderlog.com/place/details/437379/rokkatei-main-shop-obihiro
+]);
 
 let diningArea = "全部地區", diningFilter = "全部";
 
@@ -114,6 +140,6 @@ function dining() {
     <div class="diningHead"><select aria-label="美食地區" id="diningArea">${options(["全部地區", ...Object.keys(diningGuide)], diningArea)}</select>
     <strong aria-live="polite">${total} 家</strong></div>
     <div class="categories">${filters.map(f => button("dineFilter", f, f, diningFilter === f ? "selected" : "")).join("")}</div>
-    <small>黃色標籤對應手帳裡的景點。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>
+    <small>黃色標籤對應手帳裡的景點。星等取自 Wanderlog 收錄的 Google 評論，為固定參考值。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>
     ${sections || "<p>這個地區沒有符合的店家，試試其他篩選條件。</p>"}`;
 }
