@@ -145,7 +145,7 @@ if (roomId) write("snowRoom", roomId);
 const roomKey = (key) => (roomId ? key + ":" + roomId : key);
 function inviteUrl(id) {
   const url = new URL(location.href);
-  url.search = "?v=12";
+  url.search = "?v=13";
   url.hash = "room=" + id;
   return url.href;
 }
