@@ -1880,3 +1880,25 @@ article.stop,
   background: #a53556;
   color: white;
 }
+
+.shopHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+.shopRating {
+  color: inherit;
+  font-size: 13px;
+  padding: 5px 9px;
+  border-radius: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shopRating.rated {
+  background: #fff1c8;
+  color: #634412;
+  font-weight: 700;
+  text-decoration: none;
+}
