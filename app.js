@@ -21,7 +21,7 @@ const colors = [
 ];
 const ink = "#1D3557";
 const paths = {
-  chat: "M2 3H22V18H13L6 22V18H2ZM6 10H7M11 10H12M16 10H17",
+  dining: "M3 3V9Q3 12 7 12T11 9V3M7 3V21M20 21V3Q15 5 15 14H20",
   book: "M12 5Q7 2 2 4V20Q7 18 12 21Q17 18 22 20V4Q17 2 12 5V21",
   bowl: "M2 12H22Q21 20 12 20T2 12M8 21H16M7 9C4 6 10 6 7 3M13 9C10 6 16 6 13 3M19 9L22 4",
   gift: "M3 11V21H21V11M2 7H22V11H2ZM12 7V21M12 7C0 8 6 -4 12 7C18 -4 24 8 12 7",
@@ -143,7 +143,6 @@ const roomId = validRoom(invitation)
     : null;
 if (roomId) write("snowRoom", roomId);
 const roomKey = (key) => (roomId ? key + ":" + roomId : key);
-const localChatKey = roomKey("localChat");
 function inviteUrl(id) {
   const url = new URL(location.href);
   url.search = "?v=12";
@@ -171,7 +170,7 @@ async function showInvite() {
   const link = inviteUrl(id);
   const setup = !online;
   popup(`<h2>${setup ? "設定六人同步" : "邀請旅伴"}</h2>
- <p>拿到連結的人都能選任一名字、查看聊天室與住宿資訊、編輯手帳。只分享給旅伴。</p>
+ <p>拿到連結的人都能選任一名字、查看住宿資訊、編輯手帳。只分享給旅伴。</p>
  ${
    setup
      ? `<p>已有邀請連結？直接開啟那條連結即可。以下僅需由 Firebase 專案管理者設定一次。</p>
@@ -193,7 +192,7 @@ async function showInvite() {
   };
   const rules = $("#rulesCopy");
   try {
-    const res = await fetch("firestore.rules?v=12");
+    const res = await fetch("firestore.rules?v=13");
     const template = await res.text();
     if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
     const content = template.replaceAll("ROOM_ID_HERE", id);
@@ -234,8 +233,6 @@ function local(reason = "尚未連線") {
   online = false;
   remote = null;
   stopListen?.();
-  disconnectChat();
-  refreshChat();
   $("#mode").innerHTML = roomId
     ? `單機模式（${esc(reason)}）<button data-act="retry">重試</button><button data-act="invite">同步設定</button>`
     : '單機模式 <button data-act="invite">設定六人同步</button>';
@@ -243,8 +240,7 @@ function local(reason = "尚未連線") {
 function accept(v) {
   data = v;
   write(roomKey("snow27"), data);
-  if (!spinning && tab !== 5) render();
-  refreshChat();
+  if (!spinning) render();
 }
 // Leave headroom below Firestore's 1 MiB document limit.
 const fits = (v) => new Blob([JSON.stringify(v)]).size < 880000;
@@ -279,9 +275,7 @@ async function connect() {
     const app = sdk.initializeApp(firebaseConfig),
       account = auth.getAuth(app);
     await account.authStateReady();
-    const user = account.currentUser?.isAnonymous
-      ? account.currentUser
-      : (await auth.signInAnonymously(account)).user;
+    if (!account.currentUser?.isAnonymous) await auth.signInAnonymously(account);
     const ref = db.doc(db.getFirestore(app), "snowTrips", roomId);
     const run = (update) =>
       db.runTransaction(ref.firestore, async (tx) => {
@@ -302,7 +296,6 @@ async function connect() {
           return;
         }
         if (!snap.exists()) return local();
-        if (!online) connectChat(db, ref, user.uid);
         online = true;
         remote = run;
         $("#mode").innerHTML =
@@ -878,7 +871,7 @@ async function spin() {
   spinning = false;
   page.inert = false;
   change((v) => (v.result = r));
-  if (tab === 1 && !modal.open) result(r);
+  if (tab === 2 && !modal.open) result(r);
 }
 // Personal checklist and clothing layers
 const packs = {
@@ -1166,7 +1159,7 @@ const scenes = [
   '<g class="cart"><path fill="#fff" d="M63 22h10l12 42h44l11 -32H76"/><path fill="#ff91a6" d="M87 47h42v16H87zM85 40h46v8H85z"/><path d="M108 63V40C81 17 82 46 108 40C133 18 134 46 108 40" fill="#ffcf63"/><circle cx="90" cy="73" r="6" fill="#6182a0"/><circle cx="125" cy="73" r="6" fill="#6182a0"/></g>',
   '<g class="scarf"><path d="M49 60Q90 79 114 44L139 57Q97 97 49 74Z" fill="#fc8d92"/><path d="M114 44l8 -9m0 14l9 -9m0 13l9 -8"/></g><text x="107" y="33" fill="#5998ce" stroke="none" font-size="30">❄</text>',
   '<g class="hello"><path fill="white" d="M85 10h51q9 0 9 10v26q0 9 -9 9H96L76 67l5 -13q-6 -3 -6 -9V20q0 -10 10 -10Z"/><text x="79" y="41" font-size="20" stroke="none" fill="#1d3557">どうぞ</text></g>',
-  '<g fill="#fff"><path d="M85 10h50q10 0 10 10v25q0 10 -10 10H98L78 68l4 -14q-7 -3 -7 -9V20q0 -10 10 -10Z"/><g fill="#ff8fa3"><circle cx="94" cy="33" r="5"/><circle cx="110" cy="33" r="5"/><circle cx="126" cy="33" r="5"/></g></g>',
+  '<path fill="#fff0c9" d="M70 41L116 14L144 41V70H70Z"/><path fill="#ff9bae" d="M70 41H144V51H70Z"/><path fill="white" d="M70 59H144V66H70Z"/><circle fill="#ff697e" cx="108" cy="24" r="11"/><path d="M109 14q3-10 14-8" fill="none"/>',
 ];
 function vignette(i) {
   if (!i) return "";
@@ -1274,7 +1267,7 @@ function initTools() {
 }
 
 // Navigation and delegated controls
-const views = [schedule, supper, wishlist, packing, help, chat];
+const views = [schedule, dining, supper, wishlist, packing, help];
 function render() {
   const draft = $("#food input")?.value,
     focus = document.activeElement === $("#food input");
@@ -1282,9 +1275,7 @@ function render() {
   if (tab)
     page
       .querySelector(".row h2")
-      .insertAdjacentHTML("beforeend", vignette(tab));
-  if (tab === 5) mountChat();
-  updateUnread();
+      .insertAdjacentHTML("beforeend", vignette(tab === 1 ? 5 : tab - 1));
   if (tab === 0) {
     drawDay();
     const tabs = $(".tabs"),
@@ -1292,27 +1283,27 @@ function render() {
     tabs.scrollLeft =
       active.offsetLeft - (tabs.clientWidth - active.clientWidth) / 2;
   }
-  if (tab === 1) {
+  if (tab === 2) {
     drawWheel();
     if (draft) $("#food input").value = draft;
     if (focus) $("#food input").focus();
   }
-  if (tab === 3) outfit();
+  if (tab === 4) outfit();
 }
 function switchTab(i) {
   tab = i;
   $("nav").innerHTML = [
     "行程手帳",
+    "美食選擇",
     "宵夜轉盤",
     "許願池",
     "穿搭打包",
     "救命日文",
-    "聊天室",
   ]
     .map((s, j) =>
       button(
         "tab",
-        icon(["book", "bowl", "gift", "bag", "help", "chat"][j]) + s,
+        icon(["book", "dining", "bowl", "gift", "bag", "help"][j]) + s,
         j,
         j === tab ? "current" : "",
       ),
@@ -1348,6 +1339,13 @@ document.onclick = async (e) => {
       break;
     case "invite":
       showInvite();
+      break;
+    case "dineFilter":
+      diningFilter = id;
+      render();
+      break;
+    case "dineVote":
+      await voteDining(id);
       break;
     case "tab":
       if (!spinning) switchTab(+id);
@@ -1497,6 +1495,10 @@ page.oninput = (e) => {
 };
 page.onchange = (e) => {
   const { id, value, dataset, checked } = e.target;
+  if (id === "diningArea") {
+    diningArea = value;
+    render();
+  }
   if (id === "statusFilter") {
     statusFilter = value;
     render();

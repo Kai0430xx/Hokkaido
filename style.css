@@ -1105,9 +1105,7 @@ nav button:nth-child(5).current {
 
 /* Weather and Japan-time theme switch */
 .forecast,
-.forecast label,
-#compose,
-.message {
+.forecast label {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1212,15 +1210,6 @@ nav button:nth-child(6).current {
   .vignette .hello {
     animation: hello 3s infinite;
   }
-  .scene5 circle {
-    animation: typing 1.2s infinite;
-  }
-  .scene5 circle:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-  .scene5 circle:nth-child(3) {
-    animation-delay: 0.3s;
-  }
 }
 @keyframes nod {
   50% {
@@ -1265,63 +1254,6 @@ nav button:nth-child(6).current {
   45% {
     transform: rotate(-4deg);
   }
-}
-@keyframes typing {
-  25% {
-    transform: translateY(-6px);
-  }
-  50% {
-    transform: none;
-  }
-}
-.chat {
-  max-width: 800px;
-  margin: auto;
-  padding: 12px;
-}
-#chatState {
-  text-align: center;
-  font-size: 13px;
-}
-#thread {
-  height: clamp(220px, 41dvh, 550px);
-  overflow: auto;
-  padding: 10px 0;
-  border-block: 1px dashed #99b8cc;
-  overscroll-behavior: contain;
-}
-.message {
-  align-items: flex-start;
-  margin-bottom: 15px;
-}
-.message > span {
-  border-radius: 50%;
-  flex: none;
-}
-.message > div {
-  max-width: 76%;
-  min-width: 0;
-}
-.mine {
-  flex-direction: row-reverse;
-  text-align: right;
-}
-.bubble {
-  background: #f4ebdb;
-  border-radius: 2px 15px 15px 15px;
-  padding: 10px 14px;
-  text-align: left;
-  white-space: pre-wrap;
-  width: fit-content;
-  color: #1d3557;
-}
-.mine .bubble {
-  margin-left: auto;
-  border-radius: 15px 2px 15px 15px;
-  background: #d1ebff;
-}
-#compose {
-  padding-block: 12px 4px;
 }
 .moon,
 .night .sun {
@@ -1455,12 +1387,6 @@ nav button:nth-child(6).current {
   }
 }
 @media (max-width: 740px) {
-  #thread {
-    height: clamp(185px, calc(100dvh - 525px), 480px);
-  }
-  #page:has(.chat) > .row {
-    margin: 6px 0;
-  }
   .forecast {
     margin-block: 10px;
   }
@@ -1481,138 +1407,6 @@ nav button:nth-child(6).current {
   color: #ffacbd;
 }
 
-/* Conversation */
-nav .unread {
-  position: relative;
-}
-nav .unread::after {
-  content: "";
-  position: absolute;
-  right: 18%;
-  top: 3px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid white;
-  background: #e44265;
-  border-radius: 50%;
-}
-.chat [hidden] {
-  display: none !important;
-}
-.chat {
-  position: relative;
-}
-#thread {
-  overflow-anchor: none;
-  height: clamp(240px, 48dvh, 640px);
-}
-#thread [data-chat="older"],
-#jump {
-  display: block;
-  margin: 0 auto;
-  background: #e4f1ff;
-  color: #1d3557;
-}
-#jump {
-  position: absolute;
-  right: 14px;
-  bottom: 84px;
-  box-shadow: var(--shadow);
-}
-#compose {
-  gap: 6px;
-}
-#compose input {
-  flex: 1;
-  min-width: 0;
-}
-#compose .primary {
-  width: auto;
-  flex: none;
-  padding-inline: 12px;
-  margin: 0;
-}
-#attach {
-  flex: none;
-  width: 44px;
-  background: #d9eaff;
-  color: #1d3557;
-  font-size: 22px;
-}
-.actions,
-.reactions,
-#replyBar,
-#attachment {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.actions button {
-  font-size: 14px;
-  padding: 4px 7px;
-  min-width: 40px;
-}
-.actions button[data-chat="react"] {
-  font-size: 18px;
-}
-.mine .actions {
-  justify-content: flex-end;
-}
-.message > div {
-  max-width: calc(100% - 50px);
-}
-.quote {
-  white-space: normal;
-  font-size: 13px;
-  border-left: 3px solid #6595bc;
-  padding: 3px 7px;
-  background: #ffffff8c;
-  margin-bottom: 6px;
-}
-.photoLink {
-  display: block;
-  padding: 0;
-  overflow: hidden;
-  margin-block: 4px;
-}
-.photoLink img {
-  display: block;
-  width: min(190px, 45vw);
-  height: 145px;
-  object-fit: contain;
-  background: #ffffff77;
-}
-.chatZoom {
-  width: 100%;
-  max-height: 72dvh;
-  object-fit: contain;
-}
-.reactions button {
-  font-size: 23px;
-  padding: 5px;
-}
-.reactions button[aria-pressed="true"] {
-  background: #a2d2ff;
-}
-#attachment img {
-  width: 72px;
-  height: 64px;
-  object-fit: contain;
-}
-#replyBar span {
-  flex: 1;
-  font-size: 14px;
-}
-#attachment button,
-#replyBar button {
-  font-size: 22px;
-}
-@media (max-width: 740px) {
-  #thread {
-    height: clamp(195px, calc(100dvh - 520px), 510px);
-  }
-}
 dialog textarea {
   width: 100%;
   min-height: 100px;
@@ -2054,4 +1848,35 @@ article.stop,
   display: grid;
   place-items: center;
   color: #65788a;
+}
+
+.diningHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.diningHead select { width: auto; }
+.eateries > h3 {
+  border-left: 7px solid var(--pink);
+  padding-left: 10px;
+  margin: 24px 0 12px;
+}
+.eateries article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.eateries article h3 { margin: 10px 0 0; }
+.eateries mark { color: var(--ink); margin-top: 5px; }
+.eateries p { flex: 1; margin: 6px 0 14px; }
+.eateries .tools { width: 100%; justify-content: space-between; }
+.eateries .tools button[data-act="dineVote"] {
+  background: #ffe3eb;
+  color: #89314c;
+  padding: 8px 12px;
+}
+.eateries .tools button[data-act="dineVote"][aria-pressed="true"] {
+  background: #a53556;
+  color: white;
 }
