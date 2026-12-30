@@ -145,7 +145,7 @@ if (roomId) write("snowRoom", roomId);
 const roomKey = (key) => (roomId ? key + ":" + roomId : key);
 function inviteUrl(id) {
   const url = new URL(location.href);
-  url.search = "?v=14";
+  url.search = "?v=15";
   url.hash = "room=" + id;
   return url.href;
 }
@@ -192,7 +192,7 @@ async function showInvite() {
   };
   const rules = $("#rulesCopy");
   try {
-    const res = await fetch("firestore.rules?v=14");
+    const res = await fetch("firestore.rules?v=15");
     const template = await res.text();
     if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
     const content = template.replaceAll("ROOM_ID_HERE", id);
@@ -1272,7 +1272,6 @@ function render() {
   const draft = $("#food input")?.value,
     focus = document.activeElement === $("#food input");
   page.innerHTML = views[tab]();
-  observeRatings(tab === 1);
   if (tab)
     page
       .querySelector(".row h2")

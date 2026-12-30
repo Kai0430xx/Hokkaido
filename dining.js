@@ -60,6 +60,9 @@ const diningGuide = {
   ],
 };
 
+// Google Maps snapshots keyed by stable shop ID. Only include verified branches.
+const googleStars = new Map();
+
 let diningArea = "全部地區", diningFilter = "全部";
 
 function voteDining(id) {
@@ -87,10 +90,13 @@ function dining() {
           !(diningFilter === "我想吃" && mine) &&
           !(diningFilter === "有人想吃" && voters.length)) return "";
       total++;
+      const stars = googleStars.get(id);
       const query = encodeURIComponent("北海道 " + area + " " + shop);
       return `<article>
         <div class="shopHeader"><small>${type}</small>
-          <a class="shopRating" data-query="${query}" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}">☆ 查 Google 評分</a>
+          <a class="shopRating" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星' : '待確認'}">
+            <span aria-hidden="true">★</span> ${stars ? stars.toFixed(1) : "查看評分"} · Google Maps
+          </a>
         </div>
         ${d >= 0 ? `<mark>Day ${d+1} ・ ${spot}｜${location}</mark>` : ""}
         <h3 lang="ja">${shop}</h3><p>${dish}</p>
@@ -110,59 +116,4 @@ function dining() {
     <div class="categories">${filters.map(f => button("dineFilter", f, f, diningFilter === f ? "selected" : "")).join("")}</div>
     <small>黃色標籤對應手帳裡的景點。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>
     ${sections || "<p>這個地區沒有符合的店家，試試其他篩選條件。</p>"}`;
-}
-
-// Optional browser key on the shared snowTrips document. Restrict it to
-// https://kai0430xx.github.io/* and Maps JavaScript API + Places API (New).
-let placesLibrary, ratingObserver;
-const ratingRequests = new Map();
-
-function loadPlaces(key) {
-  return placesLibrary ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    window.initDiningMaps = () => resolve(google.maps.importLibrary("places"));
-    script.onerror = reject;
-    script.src = "https://maps.googleapis.com/maps/api/js?loading=async&callback=initDiningMaps&language=ja&region=JP&key=" + encodeURIComponent(key);
-    document.head.append(script);
-  });
-}
-
-async function fetchRating(key, query) {
-  const { Place } = await loadPlaces(key);
-  const { places } = await Place.searchByText({
-    textQuery: decodeURIComponent(query),
-    fields: ["rating", "googleMapsURI", "formattedAddress", "displayName"],
-    maxResultCount: 1,
-    language: "ja",
-    region: "jp",
-  });
-  const place = places[0];
-  if (!place?.formattedAddress?.includes("北海道") || !place.googleMapsURI ||
-      !(place.rating >= 1 && place.rating <= 5)) return null;
-  return place;
-}
-
-function observeRatings(active) {
-  ratingObserver?.disconnect();
-  const key = data.mapsBrowserKey;
-  if (!active || typeof key !== "string" || !key.trim() || !window.IntersectionObserver) return;
-  ratingObserver = new IntersectionObserver((entries, observer) => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting || !target.isConnected) continue;
-      observer.unobserve(target);
-      const query = target.dataset.query;
-      // Share lookups across vote updates and filters for this page load only.
-      if (!ratingRequests.has(query)) {
-        ratingRequests.set(query, fetchRating(key, query).catch(() => null));
-      }
-      ratingRequests.get(query).then(place => {
-        if (!target.isConnected || !place) return;
-        target.href = place.googleMapsURI;
-        target.title = place.displayName;
-        target.textContent = "★ " + place.rating.toFixed(1) + " · Google Maps";
-        target.classList.add("rated");
-      });
-    }
-  });
-  document.querySelectorAll(".shopRating").forEach(link => ratingObserver.observe(link));
 }
