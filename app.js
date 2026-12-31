@@ -145,7 +145,7 @@ if (roomId) write("snowRoom", roomId);
 const roomKey = (key) => (roomId ? key + ":" + roomId : key);
 function inviteUrl(id) {
   const url = new URL(location.href);
-  url.search = "?v=16";
+  url.search = "?v=18";
   url.hash = "room=" + id;
   return url.href;
 }
@@ -192,7 +192,7 @@ async function showInvite() {
   };
   const rules = $("#rulesCopy");
   try {
-    const res = await fetch("firestore.rules?v=16");
+    const res = await fetch("firestore.rules?v=18");
     const template = await res.text();
     if (!res.ok || !template.includes("ROOM_ID_HERE")) throw Error();
     const content = template.replaceAll("ROOM_ID_HERE", id);
@@ -1315,7 +1315,8 @@ function switchTab(i) {
   window.scrollTo(0, 0);
 }
 document.onclick = async (e) => {
-  const btn = e.target.closest("[data-act]");
+  const btn = e.target.closest("[data-act]") ||
+    (!e.target.closest("a, button") && e.target.closest(".shopCard")?.querySelector(".shopFlip"));
   if (!btn) return;
   const { act, id } = btn.dataset,
     d = day;
@@ -1343,6 +1344,9 @@ document.onclick = async (e) => {
     case "dineFilter":
       diningFilter = id;
       render();
+      break;
+    case "flipShop":
+      flipShop(btn);
       break;
     case "dineVote":
       await voteDining(id);

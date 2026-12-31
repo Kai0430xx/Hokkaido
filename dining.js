@@ -102,6 +102,54 @@ function voteDining(id) {
   });
 }
 
+// Hours from the corresponding Wanderlog listing above, in Japan time.
+// Budget ranges are planning estimates for one person, in yen.
+const shopInfo = {
+  garaku: ["11:30–15:00、17:00–20:30", "1,500–2,500", "午晚餐中間休息，先確認候位再去逛街。"],
+  hangan: ["09:00–16:00", "200–500", "清晨參拜後，等茶屋開門再買判官餅。"],
+  chaya: [null, "300–800", "境內有兩間茶屋，想吃福餅請認明神宮茶屋。"],
+  tanuki: ["11:00–21:00", "500–1,000", "逛街途中吃點心可單點餃子，正餐選套餐。"],
+  daruma: ["17:00–翌日 05:00", "3,000–5,000", "六人可能需要分座，追加肉盤與酒水另抓預算。"],
+  donguri: ["10:00–21:00", "300–800", "想帶上遊覽車，前一天採買並確認保存方式。"],
+  farm: [null, "800–1,500", "餐飲區配合動物園冬季開園時間，入園後先看告示。"],
+  santouka: ["11:00–21:30，週四休", "1,000–1,600", "在旭川站附近，從動物園過來要另留車程。"],
+  june: ["09:30–18:00", "500–1,500", "單片點心和伴手禮盒的預算分開算。"],
+  pond: ["09:00–17:00（冬季另確認）", "400–800", "可能因積雪休業，夜間點燈前先準備熱飲。"],
+  junpei: ["11:00–15:00", "1,500–2,500", "只排午餐時段，從美瑛市區前往青池要另留車程。"],
+  senka: [null, "300–1,000", "選果工房與本店賣場的冬季營業日可能不同。"],
+  clock: ["12:00–20:00", "1,000–2,000", "雪林步道可能結冰，回程預留步行時間。"],
+  yuiga: ["週二至五 11:00–15:00、17:00–20:00，週六 11:00–20:00，週日、一休", "1,500–2,500", "平日午後有休息時間，晚餐再從精靈露台回市區。"],
+  delice: ["10:00–17:00，週二休", "500–1,500", "牛奶布丁需冷藏，長途移動前先問保冷時限。"],
+  jigoku: ["11:30–15:00", "1,000–1,800", "地獄谷走完若接近下午三點，先確認是否還接單。"],
+  enma: ["11:30–20:00", "1,500–4,000", "海鮮依當日供應，點蟹類前先確認時價。"],
+  pudding: ["11:00–20:00", "400–900", "此預算以布丁為主，若吃湯咖哩另計。"],
+  boyotei: ["11:00–14:30、17:00–19:30，週三休", "1,500–3,000", "中午抵達洞爺湖可先候位，再安排湖畔散步。"],
+  waka: [null, "300–1,000", "現炸點心可能比賣場提早收攤，先問最後一批。"],
+  kama: ["09:00–18:00", "300–800", "炸魚漿點心適合現吃，外帶先看保存期限。"],
+  letao: ["09:00–18:00", "1,000–2,000", "以蛋糕配飲料估算，內用最後點餐可能較早。"],
+  kita: ["10:00–18:00", "300–800", "想買泡芙建議先繞過來，禮盒費用另計。"],
+  takinami: ["07:00–17:30", "2,000–4,500", "出小樽站可先吃早餐，選海膽前先看時價。"],
+  ebi: ["09:00–21:00", "1,000–1,600", "國際線旅客記得預留從國內線走回去和安檢的時間。"],
+  corn: [null, "1,000–2,000", "以買一盒估算，可六人分食。到機場先看出爐時刻。"],
+  caramel: ["08:00–20:00", "1,000–2,000", "以一盒估算，送禮前看一下保存期限。"],
+  lucky: ["10:00–21:00", "600–1,500", "金森倉庫散步後可順路外帶，飲料薯條另計。"],
+  uni: ["08:30–15:00，週三休", "4,000–9,000", "海膽依季節與份量浮動，點餐前先確認價格。"],
+  snaffles: ["09:30–19:00", "300–1,500", "選冷藏起司蛋糕當伴手禮，記得詢問保冷包。"],
+  pork: ["11:00–19:00，週一休", "1,200–2,000", "依想吃的肉片份量選尺寸，趕車記得留候位時間。"],
+  butter: ["10:00–18:00", "300–1,000", "以單點甜品估算，喫茶室與賣場可能不同時收店。"],
+};
+
+const flippedShops = new Set();
+function flipShop(btn) {
+  const id = btn.dataset.id;
+  const back = !flippedShops.has(id);
+  if (back) flippedShops.add(id);
+  else flippedShops.delete(id);
+  btn.setAttribute("aria-pressed", back);
+  btn.querySelector(".shopFront").setAttribute("aria-hidden", back);
+  btn.querySelector(".shopBack").setAttribute("aria-hidden", !back);
+}
+
 function dining() {
   let total = 0;
   const sections = Object.entries(diningGuide).map(([area, shops]) => {
@@ -119,15 +167,29 @@ function dining() {
       const [stars, count] = googleRatings.get(id) ?? [];
       const reviews = count?.toLocaleString("en-US");
       const query = encodeURIComponent("北海道 " + area + " " + shop);
-      return `<article>
+      const [hours, budget, tip] = shopInfo[id];
+      const back = flippedShops.has(id);
+      return `<article class="shopCard">
         <div class="shopHeader"><small>${type}</small>
           <a class="shopRating" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星，' + reviews + ' 則評論' : '待確認'}">
             <span aria-hidden="true">★</span> ${stars ? stars.toFixed(1) + " (" + reviews + ")" : "查看評分"}
           </a>
         </div>
-        ${d >= 0 ? `<mark>Day ${d+1} ・ ${spot}｜${location}</mark>` : ""}
-        <h3 lang="ja">${shop}</h3><p>${dish}</p>
-        <small>${voters.join("、") || "還沒有人選這家"}</small>
+        <h3 lang="ja">${shop}</h3>
+        <button class="shopFlip" data-act="flipShop" data-id="${id}" aria-pressed="${back}">
+          <span class="shopFront" aria-hidden="${back}">
+            ${d >= 0 ? `<mark>Day ${d+1} ・ ${spot}｜${location}</mark>` : ""}
+            <span>${dish}</span>
+            <small>${voters.join("、") || "還沒有人選這家"}</small>
+            <b>↻ 翻看營業時間與預算</b>
+          </span>
+          <span class="shopBack" aria-hidden="${!back}">
+            <span><strong>營業時間</strong> ${hours || "待確認，請點下方地圖"}</span>
+            <span><strong>每人預估</strong> ¥${budget}</span>
+            <small>${tip}</small>
+            <b>↻ 回到推薦餐點</b>
+          </span>
+        </button>
         <div class="tools">
           <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}">${icon("pin")} 地圖</a>
           <button data-act="dineVote" data-id="${id}" aria-pressed="${mine}">${mine ? "♥" : "♡"} 想吃 ・ ${voters.length}</button>
@@ -141,6 +203,6 @@ function dining() {
     <div class="diningHead"><select aria-label="美食地區" id="diningArea">${options(["全部地區", ...Object.keys(diningGuide)], diningArea)}</select>
     <strong aria-live="polite">${total} 家</strong></div>
     <div class="categories">${filters.map(f => button("dineFilter", f, f, diningFilter === f ? "selected" : "")).join("")}</div>
-    <small>黃色標籤對應手帳裡的景點。星等取自 Wanderlog 收錄的 Google 評論，為固定參考值。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>
+    <small>黃色標籤對應手帳裡的景點。Google 評分與日本當地營業時間參考 Wanderlog。預算為日圓估算。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>
     ${sections || "<p>這個地區沒有符合的店家，試試其他篩選條件。</p>"}`;
 }

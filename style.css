@@ -1899,3 +1899,49 @@ article.stop,
 }
 
 .shopRating span { color: #af6500; }
+
+.shopCard { cursor: pointer; }
+.eateries .shopCard button.shopFlip,
+.night .eateries .shopCard button.shopFlip:hover {
+  display: grid;
+  flex: 1;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-weight: 500;
+  perspective: 900px;
+  align-items: stretch;
+  justify-content: stretch;
+  transform: none;
+  box-shadow: none;
+}
+.shopFlip > span {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0 0;
+  backface-visibility: hidden;
+}
+.shopFlip b {
+  margin-top: auto;
+  font-size: 14px;
+  color: #36638a;
+}
+.night .shopFlip b { color: #aedaff; }
+.shopBack strong {
+  background: #d9efe9;
+  color: #23554d;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.shopBack { transform: rotateY(180deg); }
+.shopFlip[aria-pressed="true"] .shopFront { transform: rotateY(-180deg); }
+.shopFlip[aria-pressed="true"] .shopBack { transform: rotateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .shopFlip > span { transition: transform .38s ease; }
+}
