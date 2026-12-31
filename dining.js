@@ -59,34 +59,34 @@ const diningGuide = {
 };
 
 // Google Maps snapshots keyed by stable shop ID. Only include verified branches.
-const googleStars = new Map([
-  ["garaku", 4.3], // https://wanderlog.com/place/details/121153/soup-curry-garaku-sapporo-main-restaurant
-  ["hangan", 4.6], // https://wanderlog.com/place/details/482804/rokkatei-jingu-chaya
-  ["tanuki", 3.6], // https://wanderlog.com/place/details/3605792/miyoshino-tanukikoji
-  ["daruma", 4.0], // https://wanderlog.com/place/details/378297/jingisukan-daruma-main-shop
-  ["donguri", 4.4], // https://wanderlog.com/place/details/482999/donguri-odori
-  ["santouka", 4.1], // https://wanderlog.com/place/details/1696975/ramen-santōka-asahikawa-main-shop
-  ["june", 4.1], // https://wanderlog.com/place/details/118687/tsuboya-kibana-no-mori
-  ["pond", 3.9], // https://wanderlog.com/place/details/6938515/blue-pond-cafe-and-gifts
-  ["junpei", 4.3], // https://wanderlog.com/place/details/2678650/cafe-junpei
-  ["clock", 4.4], // https://wanderlog.com/place/details/3037827/morinotokei
-  ["yuiga", 4.1], // https://wanderlog.com/place/details/24834/yuiga-doxon
-  ["delice", 4.3], // https://wanderlog.com/place/details/2518670/furano-délíce
-  ["jigoku", 3.9], // https://wanderlog.com/place/details/24622/daiou-curry-ramen-noboribetsu-onsen-shop
-  ["enma", 3.9], // https://wanderlog.com/place/details/2677761/onsen-ichiba
-  ["pudding", 4.3], // https://wanderlog.com/place/details/5844354/dosanko-pudding-soup-curry--pudding-shop
-  ["boyotei", 4.3], // https://wanderlog.com/place/details/482665/boyotei-restaurant
-  ["kama", 4.2], // https://wanderlog.com/place/details/2668778/kamaei-factory-outlet
-  ["letao", 4.3], // https://wanderlog.com/place/details/24868/letao-main-store
-  ["kita", 4.3], // https://wanderlog.com/place/details/121159/kitakaro-otaru-main-shop
-  ["takinami", 4.2], // https://wanderlog.com/place/details/2668850/takinami-donburi-restaurant--donburi-of-otaru-north
-  ["ebi", 3.9], // https://wanderlog.com/place/details/2672003/hokkaido-ramenichigen-ebisoba-new-chitose-airport-branch
-  ["caramel", 4.4], // https://wanderlog.com/place/details/3008765/glico-caramel-kitchen
-  ["lucky", 4.3], // https://wanderlog.com/place/details/442625/lucky-pierrot-bay-area-main-shop
-  ["uni", 4.3], // https://wanderlog.com/place/details/431535/uni-murakami-hakodate-main-store
-  ["snaffles", 4.2], // https://wanderlog.com/place/details/2668473/pastry-snaffles
-  ["pork", 4.1], // https://wanderlog.com/place/details/2672860/butadon-panchō
-  ["butter", 4.4], // https://wanderlog.com/place/details/437379/rokkatei-main-shop-obihiro
+const googleRatings = new Map([
+  ["garaku", [4.3, 5492]], // https://wanderlog.com/place/details/121153/soup-curry-garaku-sapporo-main-restaurant
+  ["hangan", [4.6, 922]], // https://wanderlog.com/place/details/482804/rokkatei-jingu-chaya
+  ["tanuki", [3.6, 331]], // https://wanderlog.com/place/details/3605792/miyoshino-tanukikoji
+  ["daruma", [4.0, 3284]], // https://wanderlog.com/place/details/378297/jingisukan-daruma-main-shop
+  ["donguri", [4.4, 2200]], // https://wanderlog.com/place/details/482999/donguri-odori
+  ["santouka", [4.1, 3324]], // https://wanderlog.com/place/details/1696975/ramen-santōka-asahikawa-main-shop
+  ["june", [4.1, 974]], // https://wanderlog.com/place/details/118687/tsuboya-kibana-no-mori
+  ["pond", [3.9, 212]], // https://wanderlog.com/place/details/6938515/blue-pond-cafe-and-gifts
+  ["junpei", [4.3, 4143]], // https://wanderlog.com/place/details/2678650/cafe-junpei
+  ["clock", [4.4, 1053]], // https://wanderlog.com/place/details/3037827/morinotokei
+  ["yuiga", [4.1, 3016]], // https://wanderlog.com/place/details/24834/yuiga-doxon
+  ["delice", [4.3, 1598]], // https://wanderlog.com/place/details/2518670/furano-délíce
+  ["jigoku", [3.9, 483]], // https://wanderlog.com/place/details/24622/daiou-curry-ramen-noboribetsu-onsen-shop
+  ["enma", [3.9, 1131]], // https://wanderlog.com/place/details/2677761/onsen-ichiba
+  ["pudding", [4.3, 599]], // https://wanderlog.com/place/details/5844354/dosanko-pudding-soup-curry--pudding-shop
+  ["boyotei", [4.3, 1899]], // https://wanderlog.com/place/details/482665/boyotei-restaurant
+  ["kama", [4.2, 7706]], // https://wanderlog.com/place/details/2668778/kamaei-factory-outlet
+  ["letao", [4.3, 3991]], // https://wanderlog.com/place/details/24868/letao-main-store
+  ["kita", [4.3, 1894]], // https://wanderlog.com/place/details/121159/kitakaro-otaru-main-shop
+  ["takinami", [4.2, 3207]], // https://wanderlog.com/place/details/2668850/takinami-donburi-restaurant--donburi-of-otaru-north
+  ["ebi", [3.9, 3582]], // https://wanderlog.com/place/details/2672003/hokkaido-ramenichigen-ebisoba-new-chitose-airport-branch
+  ["caramel", [4.4, 45]], // https://wanderlog.com/place/details/3008765/glico-caramel-kitchen
+  ["lucky", [4.3, 4819]], // https://wanderlog.com/place/details/442625/lucky-pierrot-bay-area-main-shop
+  ["uni", [4.3, 2315]], // https://wanderlog.com/place/details/431535/uni-murakami-hakodate-main-store
+  ["snaffles", [4.2, 930]], // https://wanderlog.com/place/details/2668473/pastry-snaffles
+  ["pork", [4.1, 3220]], // https://wanderlog.com/place/details/2672860/butadon-panchō
+  ["butter", [4.4, 3466]], // https://wanderlog.com/place/details/437379/rokkatei-main-shop-obihiro
 ]);
 
 let diningArea = "全部地區", diningFilter = "全部";
@@ -116,12 +116,13 @@ function dining() {
           !(diningFilter === "我想吃" && mine) &&
           !(diningFilter === "有人想吃" && voters.length)) return "";
       total++;
-      const stars = googleStars.get(id);
+      const [stars, count] = googleRatings.get(id) ?? [];
+      const reviews = count?.toLocaleString("en-US");
       const query = encodeURIComponent("北海道 " + area + " " + shop);
       return `<article>
         <div class="shopHeader"><small>${type}</small>
-          <a class="shopRating" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星' : '待確認'}">
-            <span aria-hidden="true">★</span> ${stars ? stars.toFixed(1) : "查看評分"} · Google Maps
+          <a class="shopRating" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星，' + reviews + ' 則評論' : '待確認'}">
+            <span aria-hidden="true">★</span> ${stars ? stars.toFixed(1) + " (" + reviews + ")" : "查看評分"}
           </a>
         </div>
         ${d >= 0 ? `<mark>Day ${d+1} ・ ${spot}｜${location}</mark>` : ""}
