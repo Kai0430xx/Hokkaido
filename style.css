@@ -1945,3 +1945,17 @@ article.stop,
 @media (prefers-reduced-motion: no-preference) {
   .shopFlip > span { transition: transform .38s ease; }
 }
+
+.shopCard .igSource {
+  margin-top: 5px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 14px 8px;
+  background: #ffe3eb;
+  color: #89314c;
+  font-size: 14px;
+}
+.night .shopCard .igSource {
+  background: #54314f;
+  color: #ffdeeb;
+}
