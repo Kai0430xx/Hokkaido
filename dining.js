@@ -150,6 +150,26 @@ const googleRatings = new Map([
 
 let diningArea = "全部地區", diningFilter = "全部";
 
+let diningDay = null;
+
+function chooseDiningDay(id) {
+  const shop = Object.values(diningGuide).flat().find(row => row[0] === id);
+  popup(`<h2>哪一天去吃？</h2><p>${esc(shop[2])}</p>
+    <div class="mealDays">${dayNames.map((label, i) =>
+      button("scheduleMeal", label, i)).join("")}</div>`, "mealPicker");
+  modal.dataset.shop = id;
+}
+
+function scheduleMeal(id, expected, next) {
+  return change(trip => {
+    trip.diningDays ??= {};
+    // Preserve a newer choice made by another traveler during the transaction.
+    if (trip.diningDays[id] !== expected) return;
+    if (next === undefined) delete trip.diningDays[id];
+    else trip.diningDays[id] = next;
+  });
+}
+
 function voteDining(id) {
   const traveler = me;
   return change((trip) => {
@@ -262,16 +282,20 @@ function flipShop(btn) {
 }
 
 function dining() {
+  const planned = diningDay !== null;
   let total = 0;
   const sections = Object.entries(diningGuide).map(([area, shops]) => {
-    if (diningArea !== "全部地區" && diningArea !== area) return "";
+    if (!planned && diningArea !== "全部地區" && diningArea !== area) return "";
     const cards = shops.map(([id, type, shop, dish, spot, location]) => {
+      const assigned = data.diningDays?.[id];
+      if (planned && assigned !== diningDay) return "";
+      const selected = assigned !== undefined;
       const voters = names.filter(n => data.diningVotes?.[id]?.includes(n));
       const mine = voters.includes(me);
       const d = spot ? data.itinerary.findIndex(day =>
         day.items.some(item => item.title.includes(spot))) : -1;
       const ig = instagramPicks[id];
-      if (diningFilter !== "全部" && diningFilter !== type &&
+      if (!planned && diningFilter !== "全部" && diningFilter !== type &&
           !(diningFilter === "行程附近" && d >= 0) &&
           !(diningFilter === "IG 推薦" && ig) &&
           !(diningFilter === "我想吃" && mine) &&
@@ -288,6 +312,8 @@ function dining() {
           <a class="shopRating" target="_blank" rel="noopener noreferrer" href="${mapUrl}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星，' + reviews + ' 則評論' : '待確認'}">
             <span aria-hidden="true">★</span> ${stars ? stars.toFixed(1) + " (" + reviews + ")" : "查看評分"}
           </a>
+          <button class="mealAdd" data-act="mealAdd" data-id="${id}" aria-pressed="${selected}"
+            aria-label="${esc(shop)}，${selected ? '取消 ' + dayNames[assigned] : '加入行程'}">＋${selected ? ` Day ${assigned + 1}` : ""}</button>
         </div>
         ${ig ? `<a class="igSource" href="${ig[1]}" target="_blank" rel="noopener noreferrer">IG ・ ${ig[0]} ↗</a>` : ""}
         <h3 lang="ja">${shop}</h3>
@@ -315,9 +341,13 @@ function dining() {
   }).join("");
   const filters = ["全部", "行程附近", "IG 推薦", "餐廳", "小吃", "甜點", "我想吃", "有人想吃"];
   return `${title("dining", "美食選擇")}
-    <div class="diningHead"><select aria-label="美食地區" id="diningArea">${options(["全部地區", ...Object.keys(diningGuide)], diningArea)}</select>
-    <strong aria-live="polite">${total} 家</strong></div>
+    <div class="diningHead"><select aria-label="美食地區" id="diningArea" ${planned ? "disabled" : ""}>${options(["全部地區", ...Object.keys(diningGuide)], planned ? "全部地區" : diningArea)}</select>
+    <strong aria-live="polite">${total} 家</strong>
+    <button class="mealView" data-act="mealView" aria-pressed="${planned}">已選擇行程</button></div>
+    ${planned ? `<div class="mealSchedule"><select id="mealDay" aria-label="選擇用餐日期">
+      ${dayNames.map((label, i) => `<option value="${i}" ${i === diningDay ? "selected" : ""}>${label} ・ ${Object.values(data.diningDays ?? {}).filter(d => d === i).length} 家</option>`).join("")}
+      </select>${button("mealView", "返回美食")}</div>` : `
     <div class="categories">${filters.map(f => button("dineFilter", f, f, diningFilter === f ? "selected" : "")).join("")}</div>
-    <small>黃色標籤對應手帳裡的景點。Google 評分取自 Wanderlog，營業時間參考 Wanderlog 與旅遊清單（日本時間）。預算為日圓估算。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>
-    ${sections || "<p>這個地區沒有符合的店家，試試其他篩選條件。</p>"}`;
+    <small>黃色標籤對應手帳裡的景點。Google 評分取自 Wanderlog，營業時間參考 Wanderlog 與旅遊清單（日本時間）。預算為日圓估算。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>`}
+    ${sections || (planned ? "<p>這天還沒選餐廳，返回美食按「＋」加入行程。</p>" : "<p>這個地區沒有符合的店家，試試其他篩選條件。</p>")}`;
 }

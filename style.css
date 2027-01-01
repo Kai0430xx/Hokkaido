@@ -1959,3 +1959,28 @@ article.stop,
   background: #54314f;
   color: #ffdeeb;
 }
+
+.shopHeader .shopRating { margin-left: auto; }
+.shopHeader button.mealAdd, .diningHead button.mealView {
+  border: 0;
+  border-radius: 12px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  font-weight: 750;
+  min-height: 38px;
+  background: #d6f4ec;
+  color: #10594c;
+}
+.shopHeader button.mealAdd { min-width: 40px; font-size: 19px; }
+.shopHeader button.mealAdd[aria-pressed="true"] {
+  background: #106958;
+  color: white;
+  font-size: 14px;
+}
+.diningHead { gap: 8px; flex-wrap: wrap; }
+.diningHead button.mealView { background: #e8e3ff; color: #503c92; }
+.diningHead button.mealView[aria-pressed="true"] { background: #59459a; color: white; }
+.mealDays { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mealPicker h2 { margin-right: 32px; }
+.mealSchedule { display: flex; gap: 8px; margin-bottom: 16px; }
+.mealSchedule select { width: auto; flex: 1; min-width: 0; }

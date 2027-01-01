@@ -1341,6 +1341,20 @@ document.onclick = async (e) => {
     case "invite":
       showInvite();
       break;
+    case "mealView":
+      diningDay = diningDay === null ? day : null;
+      render();
+      break;
+    case "mealAdd": {
+      const assigned = data.diningDays?.[id];
+      if (assigned === undefined) chooseDiningDay(id);
+      else await scheduleMeal(id, assigned, undefined);
+      break;
+    }
+    case "scheduleMeal":
+      modal.close();
+      await scheduleMeal(modal.dataset.shop, undefined, +id);
+      break;
     case "dineFilter":
       diningFilter = id;
       render();
@@ -1499,6 +1513,10 @@ page.oninput = (e) => {
 };
 page.onchange = (e) => {
   const { id, value, dataset, checked } = e.target;
+  if (id === "mealDay") {
+    diningDay = +value;
+    render();
+  }
   if (id === "diningArea") {
     diningArea = value;
     render();
