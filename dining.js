@@ -23,6 +23,11 @@ const diningGuide = {
     ["mori", "甜點", "森彦 本店", "在圓山巷弄的木屋裡慢慢喝深焙咖啡，配一塊蛋糕。", "北海道神宮", "圓山公園站方向"],
     ["pal", "甜點", "夜パフェ専門店 パフェテリア・パル", "用一杯季節水果芭菲結束夜遊，從頂層裝飾一路挖到杯底果凍。"],
     ["kino", "甜點", "きのとや BAKE ポールタウン店", "烤起司塔外殼酥脆，內餡還溫熱時最適合現吃。", "狸小路", "地下街"],
+    ["thebutter", "甜點", "THE BUTTER", "到赤れんがテラス一樓挑選奶油甜點。"],
+    ["zen", "餐廳", "牛肉涮涮鍋・壽喜燒專門店 禪", "喜歡清爽湯底可以選牛肉涮涮鍋，想吃甜鹹醬汁就選壽喜燒。"],
+    ["kaniza", "餐廳", "KANIZA 札幌", "螃蟹吃到飽，訂位前先確認方案包含的蟹種和用餐時間。"],
+    ["aoki", "餐廳", "炸豬排 檍 札幌薄野店", "炸豬排趁熱吃，先蘸一點鹽，再試試豬排醬。"],
+    ["razan", "餐廳", "RAZAN 炭火和牛燒肉 薄野店", "炭火烤和牛，幾個人可以分著試不同部位。"],
   ],
   旭川: [
     ["farm", "餐廳", "旭山動物園 正門食堂", "園內休息時吃碗熱拉麵，冬季先看當日開放的餐飲區。", "旭山動物園", "園內"],
@@ -158,7 +163,20 @@ function voteDining(id) {
 
 // Hours in Japan time from Wanderlog and the linked Sapporo guide.
 // Budget ranges are planning estimates for one person, in yen.
+const shopMaps = {
+  thebutter: "https://maps.app.goo.gl/LANf9FcWA5cgV3YaA?g_st=il",
+  zen: "https://maps.app.goo.gl/q4JdQ8pj3bjrd3bA7?g_st=il",
+  kaniza: "https://maps.app.goo.gl/Rp8MdJZa9q33VajM9?g_st=il",
+  aoki: "https://maps.app.goo.gl/49fix66jLtLrjDJx6?g_st=il",
+  razan: "https://maps.app.goo.gl/LsVDgDffLiLHvJny8?g_st=il",
+};
+
 const shopInfo = {
+  thebutter: [null, null, "中央區北2條西4丁目1 赤れんがテラス 1F"],
+  zen: [null, null, "中央區南2條西1丁目7-8 山口中央ビル B1"],
+  kaniza: [null, null, "中央區南4條西2丁目10-1 南4西2ビル 9F"],
+  aoki: [null, null, "中央區南3條西2丁目7-1"],
+  razan: [null, null, "中央區南5條西6丁目18，沿電車通。"],
   garaku: ["11:30–15:00、17:00–20:30", "1,500–2,500", "午晚餐中間休息，先確認候位再去逛街。"],
   hangan: ["09:00–16:00", "200–500", "清晨參拜後，等茶屋開門再買判官餅。"],
   chaya: [null, "300–800", "境內有兩間茶屋，想吃福餅請認明神宮茶屋。"],
@@ -262,11 +280,12 @@ function dining() {
       const [stars, count] = googleRatings.get(id) ?? [];
       const reviews = count?.toLocaleString("en-US");
       const query = encodeURIComponent("北海道 " + (area === "千歲市區" ? "千歳市蘭越" : area) + " " + shop);
+      const mapUrl = shopMaps[id] ?? `https://www.google.com/maps/search/?api=1&query=${query}`;
       const [hours, budget, tip] = shopInfo[id];
       const back = flippedShops.has(id);
       return `<article class="shopCard">
         <div class="shopHeader"><small>${type}</small>
-          <a class="shopRating" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星，' + reviews + ' 則評論' : '待確認'}">
+          <a class="shopRating" target="_blank" rel="noopener noreferrer" href="${mapUrl}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星，' + reviews + ' 則評論' : '待確認'}">
             <span aria-hidden="true">★</span> ${stars ? stars.toFixed(1) + " (" + reviews + ")" : "查看評分"}
           </a>
         </div>
@@ -281,13 +300,13 @@ function dining() {
           </span>
           <span class="shopBack" aria-hidden="${!back}">
             <span><strong>營業時間</strong> ${hours || "待確認，請點下方地圖"}</span>
-            <span><strong>每人預估</strong> ¥${budget}</span>
+            <span><strong>每人預估</strong> ${budget ? "¥" + budget : "待確認"}</span>
             <small>${tip}</small>
             <b>↻ 回到推薦餐點</b>
           </span>
         </button>
         <div class="tools">
-          <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}">${icon("pin")} 地圖</a>
+          <a target="_blank" rel="noopener noreferrer" href="${mapUrl}">${icon("pin")} 地圖</a>
           <button data-act="dineVote" data-id="${id}" aria-pressed="${mine}">${mine ? "♥" : "♡"} 想吃 ・ ${voters.length}</button>
         </div>
       </article>`;
