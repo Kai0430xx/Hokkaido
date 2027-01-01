@@ -1342,7 +1342,7 @@ document.onclick = async (e) => {
       showInvite();
       break;
     case "mealView":
-      diningDay = diningDay === null ? day : null;
+      showDiningPlan = !showDiningPlan;
       render();
       break;
     case "mealAdd": {
@@ -1513,10 +1513,6 @@ page.oninput = (e) => {
 };
 page.onchange = (e) => {
   const { id, value, dataset, checked } = e.target;
-  if (id === "mealDay") {
-    diningDay = +value;
-    render();
-  }
   if (id === "diningArea") {
     diningArea = value;
     render();

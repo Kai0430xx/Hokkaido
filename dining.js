@@ -150,7 +150,7 @@ const googleRatings = new Map([
 
 let diningArea = "全部地區", diningFilter = "全部";
 
-let diningDay = null;
+let showDiningPlan = false;
 
 function chooseDiningDay(id) {
   const shop = Object.values(diningGuide).flat().find(row => row[0] === id);
@@ -282,13 +282,14 @@ function flipShop(btn) {
 }
 
 function dining() {
-  const planned = diningDay !== null;
+  const planned = showDiningPlan;
   let total = 0;
-  const sections = Object.entries(diningGuide).map(([area, shops]) => {
-    if (!planned && diningArea !== "全部地區" && diningArea !== area) return "";
-    const cards = shops.map(([id, type, shop, dish, spot, location]) => {
+  const groups = new Map();
+  for (const [area, shops] of Object.entries(diningGuide)) {
+    if (!planned && diningArea !== "全部地區" && diningArea !== area) continue;
+    shops.forEach(([id, type, shop, dish, spot, location]) => {
       const assigned = data.diningDays?.[id];
-      if (planned && assigned !== diningDay) return "";
+      if (planned && assigned === undefined) return "";
       const selected = assigned !== undefined;
       const voters = names.filter(n => data.diningVotes?.[id]?.includes(n));
       const mine = voters.includes(me);
@@ -307,8 +308,10 @@ function dining() {
       const mapUrl = shopMaps[id] ?? `https://www.google.com/maps/search/?api=1&query=${query}`;
       const [hours, budget, tip] = shopInfo[id];
       const back = flippedShops.has(id);
-      return `<article class="shopCard">
-        <div class="shopHeader"><small>${type}</small>
+      const group = planned ? assigned : area;
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(`<article class="shopCard">
+        <div class="shopHeader"><small>${planned ? area + "・" : ""}${type}</small>
           <a class="shopRating" target="_blank" rel="noopener noreferrer" href="${mapUrl}" aria-label="${shop} Google Maps 評分${stars ? stars.toFixed(1) + ' 星，' + reviews + ' 則評論' : '待確認'}">
             <span aria-hidden="true">★</span> ${stars ? stars.toFixed(1) + " (" + reviews + ")" : "查看評分"}
           </a>
@@ -335,19 +338,22 @@ function dining() {
           <a target="_blank" rel="noopener noreferrer" href="${mapUrl}">${icon("pin")} 地圖</a>
           <button data-act="dineVote" data-id="${id}" aria-pressed="${mine}">${mine ? "♥" : "♡"} 想吃 ・ ${voters.length}</button>
         </div>
-      </article>`;
-    }).join("");
-    return cards ? `<section class="eateries"><h3>${area}</h3><div class="grid">${cards}</div></section>` : "";
-  }).join("");
+      </article>`);
+    });
+  }
+  const keys = [...groups.keys()];
+  if (planned) keys.sort((a, b) => a - b);
+  const sections = keys.map(key =>
+    `<section class="eateries"><h3>${planned ? dayNames[key] : key}</h3>
+      <div class="grid">${groups.get(key).join("")}</div></section>`
+  ).join("");
   const filters = ["全部", "行程附近", "IG 推薦", "餐廳", "小吃", "甜點", "我想吃", "有人想吃"];
   return `${title("dining", "美食選擇")}
     <div class="diningHead"><select aria-label="美食地區" id="diningArea" ${planned ? "disabled" : ""}>${options(["全部地區", ...Object.keys(diningGuide)], planned ? "全部地區" : diningArea)}</select>
     <strong aria-live="polite">${total} 家</strong>
     <button class="mealView" data-act="mealView" aria-pressed="${planned}">已選擇行程</button></div>
-    ${planned ? `<div class="mealSchedule"><select id="mealDay" aria-label="選擇用餐日期">
-      ${dayNames.map((label, i) => `<option value="${i}" ${i === diningDay ? "selected" : ""}>${label} ・ ${Object.values(data.diningDays ?? {}).filter(d => d === i).length} 家</option>`).join("")}
-      </select>${button("mealView", "返回美食")}</div>` : `
+    ${planned ? `<div class="mealSchedule">${button("mealView", "返回美食")}</div>` : `
     <div class="categories">${filters.map(f => button("dineFilter", f, f, diningFilter === f ? "selected" : "")).join("")}</div>
     <small>黃色標籤對應手帳裡的景點。Google 評分取自 Wanderlog，營業時間參考 Wanderlog 與旅遊清單（日本時間）。預算為日圓估算。冬季營業日與餐點可能調整，出發前請查地圖確認。</small>`}
-    ${sections || (planned ? "<p>這天還沒選餐廳，返回美食按「＋」加入行程。</p>" : "<p>這個地區沒有符合的店家，試試其他篩選條件。</p>")}`;
+    ${sections || (planned ? "<p>還沒選餐廳，返回美食按「＋」加入行程。</p>" : "<p>這個地區沒有符合的店家，試試其他篩選條件。</p>")}`;
 }

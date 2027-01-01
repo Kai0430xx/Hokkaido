@@ -1983,4 +1983,3 @@ article.stop,
 .mealDays { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .mealPicker h2 { margin-right: 32px; }
 .mealSchedule { display: flex; gap: 8px; margin-bottom: 16px; }
-.mealSchedule select { width: auto; flex: 1; min-width: 0; }
