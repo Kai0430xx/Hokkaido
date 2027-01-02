@@ -227,6 +227,24 @@ async function showInvite() {
   }
 }
 
+// Keep existing stop IDs and stamps intact. Run once so later deletions stick.
+function addShiroiPark(trip) {
+  const items = trip.itinerary?.[4]?.items;
+  if (!items || trip.shiroiParkAdded) return false;
+  if (!items.some(x => /白色戀人|白い恋人|Shiroi Koibito/i.test(x.title))) {
+    const index = items.findLastIndex(x => /神社|神宮/.test(x.title) || x.id === "4-2");
+    if (index < 0) return false;
+    items.splice(index + 1, 0, {
+      id: "4-shiroi",
+      title: "白色戀人公園",
+      note: "白い恋人パーク",
+      description: "逛逛歐式庭園，看看白色戀人餅乾的製作過程，再挑些巧克力伴手禮。",
+    });
+  }
+  trip.shiroiParkAdded = true;
+  return true;
+}
+
 let me = read(roomKey("traveler"), null),
   data = read(
     roomKey("snow27-local"),
@@ -303,9 +321,10 @@ async function connect() {
       db.runTransaction(ref.firestore, async (tx) => {
         const snap = await tx.get(ref),
           v = snap.exists() ? snap.data() : structuredClone(seed);
+        const addedPark = addShiroiPark(v);
         update?.(v);
         if (!fits(v)) throw Error("capacity");
-        if (update || !snap.exists()) tx.set(ref, v);
+        if (addedPark || update || !snap.exists()) tx.set(ref, v);
       });
     await run();
     if (!navigator.onLine) return local();
@@ -1598,6 +1617,9 @@ function cropHero() {
 }
 narrow.addEventListener("change", cropHero);
 cropHero();
+if (addShiroiPark(data) && read(roomKey("snow27-local"), null)) {
+  write(roomKey("snow27-local"), data);
+}
 write(roomKey("snow27"), data);
 local();
 member();
