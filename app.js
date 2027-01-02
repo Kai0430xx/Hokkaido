@@ -581,6 +581,8 @@ function postcard({ id, title, time, note, author, photo, description }, i) {
     typeof photo === "string" && photo.startsWith("data:image/jpeg;base64,");
   const image = custom
     ? `<img src="${esc(photo)}" alt="">`
+    : /白色戀人公園|白い恋人パーク|Shiroi Koibito Park/i.test(title)
+      ? `<img src="shiroi-park.webp" alt="白色戀人公園冬季示意圖"><span class="credit">AI 示意圖</span>`
     : tile !== undefined
       ? `<span class="tile" style="background-position:${(tile % 3) * 50}% ${(Math.floor(tile / 3) * 100) / 6}%"></span><span class="credit">AI 示意圖</span>`
       : `<span class="blank">${icon("mountain")} 編輯加入照片</span>`;
