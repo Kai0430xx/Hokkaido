@@ -37,13 +37,35 @@ const paths = {
 };
 const icon = (k) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+// Loga ・ 北海道長尾山雀（シマエナガ）
+function shimaEnaga() {
+  return `<svg viewBox="0 0 64 64" class="pet" aria-hidden="true">
+    <g stroke="#243953" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#364963" d="M40 38L59 5Q63 3 62 9L50 44Z"/>
+      <path stroke="#fff" d="M49 35L59 12"/>
+      <path d="M20 54L17 59M20 54L22 59M34 54L32 59M34 54L37 59"/>
+      <path fill="white" d="M4 36C4 20 13 10 27 10S50 20 51 37C53 50 42 56 28 56S3 51 4 36Z"/>
+      <path fill="#dcecf6" stroke="none" d="M6 40Q16 55 40 48L45 49C34 59 8 55 6 40"/>
+      <path fill="#364963" d="M48 28Q56 35 52 48Q42 46 40 39Q39 32 48 28Z"/>
+      <path stroke="#e9b598" stroke-width="4" d="M43 38Q42 34 48 32"/>
+      <path stroke="white" stroke-width="1.6" d="M46 40L50 43"/>
+    </g>
+    <g transform="rotate(-6 24 30)">
+      <g fill="#ffc2c1"><ellipse cx="11" cy="36" rx="4" ry="2.6"/><ellipse cx="36" cy="36" rx="4" ry="2.6"/></g>
+      <g fill="#19283b"><circle cx="14" cy="29" r="3.1"/><circle cx="33" cy="29" r="3.1"/>
+        <path d="M20 32Q23.5 29 27 32L23.5 35Z"/></g>
+      <g fill="white"><circle cx="13" cy="28" r="1"/><circle cx="32" cy="28" r="1"/></g>
+    </g>
+  </svg>`;
+}
 function animal(i) {
+  if (names[i] === "Loga") return shimaEnaga();
   const ears = [
     '<circle cx="17" cy="21" r="9"/><circle cx="47" cy="21" r="9"/>',
     '<circle cx="18" cy="20" r="7"/><circle cx="46" cy="20" r="7"/>',
     "",
     "",
-    '<ellipse cx="23" cy="19" rx="6" ry="16"/><ellipse cx="41" cy="19" rx="6" ry="16"/>',
+    "",
     '<path d="M11 34L10 8L30 22M53 34L54 8L34 22"/>',
   ][i];
   return `<svg viewBox="0 0 64 64" class="pet" aria-hidden="true"><g stroke="#243953" stroke-linejoin="round" stroke-width="2.2" fill="${["#fffefa", "#ffedcf", "#344f69", "#ebf6fa", "#fffafa", "#f7a154"][i]}">${ears}<path d="M9 40C9 8 55 8 55 40C55 62 9 62 9 40Z"/><g stroke="none">${[1, 2, 5].includes(i) ? '<path fill="white" d="M11 40Q14 21 32 33Q50 21 53 40C53 60 11 60 11 40"/>' : ""}<g fill="#ffa39e"><ellipse cx="18" cy="43" rx="4" ry="2.5"/><ellipse cx="46" cy="43" rx="4" ry="2.5"/></g><g fill="#172d43"><g class="eyes"><ellipse cx="23" cy="37" rx="2.2" ry="3"/><ellipse cx="41" cy="37" rx="2.2" ry="3"/></g>${i === 2 ? '<path fill="#ffb703" d="M26 41L32 37L38 41L32 45Z"/>' : '<ellipse cx="32" cy="41" rx="3.3" ry="2.3"/><path stroke="#243953" stroke-width="1.6" fill="none" d="M27 45Q30 48 32 42Q34 48 37 45"/>'}</g></g>${i === 3 ? '<path d="M17 44L6 42M17 47L6 49M47 44L58 42M47 47L58 49"/>' : ""}</g></svg>`;
